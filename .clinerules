@@ -1,0 +1,64 @@
+# ==============================================================================
+# PROJECT ARCHITECTURE & CORE CONSTRAINTS
+# ==============================================================================
+- Frontend: Next.js 15+ (App Router, TypeScript, Tailwind CSS, Framer Motion, @react-three/fiber).
+- Backend: FastAPI (Python 3.11+, scikit-learn, joblib, Google BigQuery client).
+- Architecture & Security Rules (Strictly Enforced):
+  1. Backend ML Inference: Load model artifact (.joblib) và vectorizer một lần duy nhất lúc startup qua lifespan context manager. Không reload mỗi request.
+  2. Safe AI Agent Tooling: AI Chatbot TUYỆT ĐỐI KHÔNG sinh hay thực thi arbitrary Python/SQL. Chỉ được giao tiếp qua Router chứa các Tools định sẵn (whitelist functions) để đọc dữ liệu kiểm chứng và trả về kèm trích dẫn nguồn (evidence-grounded).
+  3. Data Cleaning Pipeline: Dữ liệu người dùng upload lên qua frontend bắt buộc phải đi qua hàm làm sạch (data cleaning) trước khi chạy EDA hoặc inference.
+
+# ==============================================================================
+# TIER 1: CORE DESIGN RULES (BẮT BUỘC ĐỌC KHI VIẾT COMPONENT)
+# ==============================================================================
+Khi dựng layout, typography, màu sắc hoặc animation cho bất kỳ file nào trong `frontend/components/`:
+
+1. Gu thẩm mỹ & Phân cấp thị giác (Taste Skill):
+   - Tham chiếu: `skills/taste/design-taste-frontend/references/type.md` & `colour.md`
+   - Nguyên tắc: Thiết kế thanh lịch, tối giản. Phân cấp cỡ chữ và trọng số (weight) rõ rệt giữa Display, Headline và Body. Bảng màu kiềm chế, dùng màu sắc để mã hóa trạng thái thay vì trang trí lòe loẹt.
+
+2. Tiêu chuẩn giao diện & Chống AI-slop (Impeccable Craft Floor):
+   - Tham chiếu: `skills/impeccable/reference/craft-floor.md` & `skills/impeccable/reference/layout.md`
+   - DANH SÁCH CẤM KỴ:
+     * CẤM gradient text.
+     * CẤM hard offset shadows (`box-shadow: 4px 4px 0`) ngoài phong cách neobrutalist.
+     * CẤM viền trái/phải màu mè (`border-left` > 1px) trên card/alert.
+     * CẤM dùng emoji thay thế icon hệ thống.
+     * CẤM lồng card trong card (nested cards).
+   - Yêu cầu bắt buộc: Mọi component phải xử lý đầy đủ các trạng thái (loading skeleton, empty state, error state, hover, responsive).
+
+3. Chuyển động & Micro-interactions (Emil Kowalski Animation):
+   - Tham chiếu: `skills/emil-design/animate/SKILL.md` & `skills/emil-design/animate/RECIPES.md`
+   - Nguyên tắc:
+     * UI animation BẮT BUỘC dưới 300ms.
+     * CẤM dùng `ease-in` trên UI (luôn dùng `ease-out` hoặc custom curve).
+     * CẤM animate từ `scale(0)` (bắt đầu từ `scale(0.95)` + `opacity: 0`).
+     * Nút bấm có `:active { transform: scale(0.97) }` với transition 120-160ms ease-out.
+     * Chỉ animate các thuộc tính GPU: `transform` và `opacity`.
+
+# ==============================================================================
+# TIER 2: SPECIALIZED ON-DEMAND SKILLS (CHỦ ĐỘNG MỞ ĐỌC THEO TỪNG TASK)
+# ==============================================================================
+Khi gặp các yêu cầu chuyên biệt, hãy dùng tool `read_file` mở đúng file tài liệu tương ứng trước khi xử lý:
+
+- Khi làm Toast / Popup thông báo:
+  -> Đọc `skills/emil-design/ask-sonner/SKILL.md` và `skills/emil-design/ask-sonner/API.md`
+- Khi kiểm thử dữ liệu dị / Stress-test giao diện (tên siêu dài, lỗi tràn dòng, 1000 items):
+  -> Đọc `skills/emil-design/break-ui/CATALOG.md` và `skills/impeccable/reference/harden.md`
+- Khi animation bị giật lag / drop FPS / cần tối ưu 60-120fps:
+  -> Đọc `skills/emil-design/animation-performance/SKILL.md`
+- Khi người dùng muốn giao diện đậm nét / ấn tượng hơn:
+  -> Đọc `skills/impeccable/reference/bolder.md`
+- Khi giao diện bị rối / cần tinh giản chi tiết:
+  -> Đọc `skills/impeccable/reference/distill.md`
+- Khi viết lại microcopy / text thông báo lỗi / form helper:
+  -> Đọc `skills/impeccable/reference/clarify.md`
+- Khi nghiệm thu chất lượng code / audit điểm UI:
+  -> Đọc `skills/impeccable/reference/audit.md` và `skills/emil-design/review-animations/STANDARDS.md`
+
+# ==============================================================================
+# WORKFLOW FOR ROO CODE
+# ==============================================================================
+1. Đọc lướt các file tham chiếu Tier 1 trước khi bắt đầu tạo mới bất kỳ file `.tsx` nào.
+2. Viết code TypeScript tường minh, không dùng type `any`, chia nhỏ component sạch sẽ.
+3. Luôn kiểm tra tính tương thích giữa API FastAPI (`backend/main.py`) và hàm fetch (`frontend/lib/api.ts`).

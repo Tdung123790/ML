@@ -1,0 +1,98 @@
+# ===================================================
+# 1. BẢO MẬT & API KEYS (QUAN TRỌNG NHẤT - CẤM ĐẨY LÊN)
+# ===================================================
+.env
+.env.*
+!.env.example
+litellm_config.yaml
+!litellm_config.example.yaml
+*.pem
+*.key
+
+# ===================================================
+# 2. PYTHON & BACKEND
+# ===================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+.venv/
+env/
+backend/venv/
+backend/.venv/
+ENV/
+
+# ===================================================
+# 3. DỮ LIỆU & MODEL NẶNG (ML DATA & ARTIFACTS)
+# ===================================================
+# Tránh đẩy file CSV/Parquet hàng trăm MB và model .joblib
+backend/data/*.csv
+backend/data/*.parquet
+backend/models/*.joblib
+backend/models/*.pkl
+backend/models/*.h5
+backend/models/*.onnx
+
+# Giữ lại thư mục rỗng trên git nếu cần
+!backend/data/.gitkeep
+!backend/models/.gitkeep
+
+# ===================================================
+# 4. FRONTEND (NODE.JS & NEXT.JS)
+# ===================================================
+node_modules/
+frontend/node_modules/
+.pnp
+.pnp.js
+
+# Next.js Build Output
+.next/
+frontend/.next/
+out/
+frontend/out/
+
+# TypeScript Cache
+*.tsbuildinfo
+next-env.d.ts
+
+# ===================================================
+# 5. LOGS & FILE PACK CHAT AI / REPOMIX
+# ===================================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+repomix-output*.xml
+setup_codebase.py
+
+# ===================================================
+# 6. HỆ ĐIỀU HÀNH & EDITOR CÁ NHÂN
+# ===================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+data/patent_master.csv
+data/raw/AI_ECOMMERCE_PATENTS-20261025T082811Z-1-001.zip
