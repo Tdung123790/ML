@@ -1,64 +1,68 @@
-# ==============================================================================
-# PROJECT ARCHITECTURE & CORE CONSTRAINTS
-# ==============================================================================
-- Frontend: Next.js 15+ (App Router, TypeScript, Tailwind CSS, Framer Motion, @react-three/fiber).
-- Backend: FastAPI (Python 3.11+, scikit-learn, joblib, Google BigQuery client).
-- Architecture & Security Rules (Strictly Enforced):
-  1. Backend ML Inference: Load model artifact (.joblib) và vectorizer một lần duy nhất lúc startup qua lifespan context manager. Không reload mỗi request.
-  2. Safe AI Agent Tooling: AI Chatbot TUYỆT ĐỐI KHÔNG sinh hay thực thi arbitrary Python/SQL. Chỉ được giao tiếp qua Router chứa các Tools định sẵn (whitelist functions) để đọc dữ liệu kiểm chứng và trả về kèm trích dẫn nguồn (evidence-grounded).
-  3. Data Cleaning Pipeline: Dữ liệu người dùng upload lên qua frontend bắt buộc phải đi qua hàm làm sạch (data cleaning) trước khi chạy EDA hoặc inference.
+# ML Research Lab dashboard
 
-# ==============================================================================
-# TIER 1: CORE DESIGN RULES (BẮT BUỘC ĐỌC KHI VIẾT COMPONENT)
-# ==============================================================================
-Khi dựng layout, typography, màu sắc hoặc animation cho bất kỳ file nào trong `frontend/components/`:
+Reply to me in Vietnamese. Keep code, identifiers and UI copy in English.
 
-1. Gu thẩm mỹ & Phân cấp thị giác (Taste Skill):
-   - Tham chiếu: `skills/taste/design-taste-frontend/references/type.md` & `colour.md`
-   - Nguyên tắc: Thiết kế thanh lịch, tối giản. Phân cấp cỡ chữ và trọng số (weight) rõ rệt giữa Display, Headline và Body. Bảng màu kiềm chế, dùng màu sắc để mã hóa trạng thái thay vì trang trí lòe loẹt.
+## Stack
+- frontend/: Next.js 16.4 (App Router), React 19, TypeScript strict, Tailwind v4,
+  framer-motion, @react-three/fiber + drei + three, lucide-react
+- backend/: FastAPI, pandas, scikit-learn, joblib
+- Next.js 16 is newer than much of your training data. Before using an unfamiliar
+  Next API or next.config option, check the official docs. Never guess flags.
 
-2. Tiêu chuẩn giao diện & Chống AI-slop (Impeccable Craft Floor):
-   - Tham chiếu: `skills/impeccable/reference/craft-floor.md` & `skills/impeccable/reference/layout.md`
-   - DANH SÁCH CẤM KỴ:
-     * CẤM gradient text.
-     * CẤM hard offset shadows (`box-shadow: 4px 4px 0`) ngoài phong cách neobrutalist.
-     * CẤM viền trái/phải màu mè (`border-left` > 1px) trên card/alert.
-     * CẤM dùng emoji thay thế icon hệ thống.
-     * CẤM lồng card trong card (nested cards).
-   - Yêu cầu bắt buộc: Mọi component phải xử lý đầy đủ các trạng thái (loading skeleton, empty state, error state, hover, responsive).
+## Commands
+- Frontend (run in frontend/): `npm run dev`, `npm run lint`, `npx tsc --noEmit`, `npm run build`
+- Backend (run from REPO ROOT): `uvicorn backend.main:app --reload --port 8000`
+  backend/main.py uses relative imports, so never run it as `python backend/main.py`.
+- Frontend reaches the backend through API_BASE_URL in frontend/lib/api.ts.
+  That file must exist and be committed. CORS only allows http://localhost:3000.
 
-3. Chuyển động & Micro-interactions (Emil Kowalski Animation):
-   - Tham chiếu: `skills/emil-design/animate/SKILL.md` & `skills/emil-design/animate/RECIPES.md`
-   - Nguyên tắc:
-     * UI animation BẮT BUỘC dưới 300ms.
-     * CẤM dùng `ease-in` trên UI (luôn dùng `ease-out` hoặc custom curve).
-     * CẤM animate từ `scale(0)` (bắt đầu từ `scale(0.95)` + `opacity: 0`).
-     * Nút bấm có `:active { transform: scale(0.97) }` với transition 120-160ms ease-out.
-     * Chỉ animate các thuộc tính GPU: `transform` và `opacity`.
+## Backend rules
+- Every user-uploaded CSV MUST go through `clean_data()` before EDA or inference.
+- Load ML artifacts once, in the FastAPI `lifespan`. Never load per request.
+- The chat agent must NEVER generate or execute arbitrary Python or SQL.
+  It only calls whitelisted tools, and every answer carries `source` and `confidence`.
+  Unknown questions must return the explicit "I can only answer about X or Y" fallback.
+- JSON responses must contain plain Python types. Convert numpy values with int()/float().
+- Do not return `str(e)` from exceptions to the client. Log it, return a safe message.
+- Do not add dependencies to requirements.txt unless they are imported.
 
-# ==============================================================================
-# TIER 2: SPECIALIZED ON-DEMAND SKILLS (CHỦ ĐỘNG MỞ ĐỌC THEO TỪNG TASK)
-# ==============================================================================
-Khi gặp các yêu cầu chuyên biệt, hãy dùng tool `read_file` mở đúng file tài liệu tương ứng trước khi xử lý:
+## Frontend rules
+- Do not present mock numbers as live data. Hardcoded values must be visibly labelled
+  as demo data, or wired to the API.
+- Every fetch checks `res.ok` and shows a visible error state. No silent console.error.
+- No `any`. Type API responses.
+- No fake progress. A loading label may only describe what is really happening.
+- Use `100dvh`, not `100vh`. Inputs use font-size >= 16px on mobile.
+- State that a user would want to share or refresh (active tab, filters) lives in the URL.
+- Navigation uses real <a>/<Link>. No `href="#"` placeholders.
 
-- Khi làm Toast / Popup thông báo:
-  -> Đọc `skills/emil-design/ask-sonner/SKILL.md` và `skills/emil-design/ask-sonner/API.md`
-- Khi kiểm thử dữ liệu dị / Stress-test giao diện (tên siêu dài, lỗi tràn dòng, 1000 items):
-  -> Đọc `skills/emil-design/break-ui/CATALOG.md` và `skills/impeccable/reference/harden.md`
-- Khi animation bị giật lag / drop FPS / cần tối ưu 60-120fps:
-  -> Đọc `skills/emil-design/animation-performance/SKILL.md`
-- Khi người dùng muốn giao diện đậm nét / ấn tượng hơn:
-  -> Đọc `skills/impeccable/reference/bolder.md`
-- Khi giao diện bị rối / cần tinh giản chi tiết:
-  -> Đọc `skills/impeccable/reference/distill.md`
-- Khi viết lại microcopy / text thông báo lỗi / form helper:
-  -> Đọc `skills/impeccable/reference/clarify.md`
-- Khi nghiệm thu chất lượng code / audit điểm UI:
-  -> Đọc `skills/impeccable/reference/audit.md` và `skills/emil-design/review-animations/STANDARDS.md`
+## Design and motion rules
+- No new decorative effects (glow blobs, extra backdrop-blur, gradient orbs, new
+  rounded-[2.5rem] cards) until PRODUCT.md exists. Run `/ui-init` first.
+- Body text is never below 12px. Uppercase micro-labels are for one level of hierarchy only.
+- Never `transition-all`. List the properties. Animate transform and opacity only.
+- Frequent interactions (tab switch, hover, press) stay under 200ms.
+  No clip-path or blur animation on big containers.
+- Hover-only effects must be gated behind `@media (hover: hover)`, and the content they
+  reveal must also be reachable by keyboard and touch.
+- Wrap motion in `<MotionConfig reducedMotion="user">` and honor prefers-reduced-motion.
+  Pause the WebGL background when it is not visible.
+- Only one active WebGL canvas where possible.
 
-# ==============================================================================
-# WORKFLOW FOR ROO CODE
-# ==============================================================================
-1. Đọc lướt các file tham chiếu Tier 1 trước khi bắt đầu tạo mới bất kỳ file `.tsx` nào.
-2. Viết code TypeScript tường minh, không dùng type `any`, chia nhỏ component sạch sẽ.
-3. Luôn kiểm tra tính tương thích giữa API FastAPI (`backend/main.py`) và hàm fetch (`frontend/lib/api.ts`).
+## Skills
+Skills live in .roo/skills (workspace root). When a task matches a skill, load its
+SKILL.md AND read the reference files it points to. Do not work from memory.
+- web-design-guidelines: review checklist. Use for audits of any UI file.
+- impeccable: owns design direction, critique, polish. Needs PRODUCT.md (via init).
+- emil-design-eng, animate, review-animations, animation-performance: all motion work.
+- design-taste-frontend: ONLY when I explicitly ask for it. It is heavy, and it must not
+  run in the same task as impeccable, because the two give conflicting direction.
+Vercel's "Vercel-specific" copywriting section (Title Case, "&" over "and") is brand
+preference, not a rule for this project. Ignore it.
+
+## Definition of done
+- `npm run lint` and `npx tsc --noEmit` pass. For backend changes, hit the endpoint and
+  show the response.
+- For UI changes, state which breakpoints you checked (375, 768, 1440).
+- Never say "done" if you did not run the check. Say what you did not verify.
+- Make small, reviewable edits. Do not rewrite whole files to change a few lines.

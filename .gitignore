@@ -8,7 +8,8 @@ litellm_config.yaml
 !litellm_config.example.yaml
 *.pem
 *.key
-
+.agents/
+.roo/
 # ===================================================
 # 2. PYTHON & BACKEND
 # ===================================================
@@ -23,11 +24,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
 lib64/
 parts/
-sdist/
-var/
+sdist
 wheels/
 *.egg-info/
 .installed.cfg
@@ -96,3 +95,5 @@ desktop.ini
 .idea/
 data/patent_master.csv
 data/raw/AI_ECOMMERCE_PATENTS-20261025T082811Z-1-001.zip
+fix_ripgrep.bat
+.clinerules
