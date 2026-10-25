@@ -7,6 +7,10 @@ from typing import Dict, Any
 
 from .utils import clean_data, load_model_artifacts, safe_agent_query
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 # 1. ML Inference: Load model artifact một lần duy nhất lúc startup qua lifespan context manager
 ml_models = {}
 
@@ -28,10 +32,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-import logging
-logger = logging.getLogger(__name__)
-
-@app.post("/api/upload-eda")
+# 1. ML Inference: Load model artifact một lần duy nhất lúc startup qua lifespan context manager
 async def upload_eda(file: UploadFile = File(...)):
     if not file.filename.endswith('.csv'):
         raise HTTPException(status_code=400, detail="Chỉ chấp nhận file CSV.")
@@ -49,8 +50,8 @@ async def upload_eda(file: UploadFile = File(...)):
     except pd.errors.EmptyDataError:
         raise HTTPException(status_code=400, detail="CSV file is empty.")
     except Exception:
-        logger.exception("upload-eda failed")
-        raise HTTPException(status_code=500, detail="Could not process this file.")
+        logger.exception("Error processing CSV upload")
+        raise HTTPException(status_code=500, detail="Đã xảy ra lỗi trong quá trình xử lý file.")
 
 @app.post("/api/predict")
 async def predict(data: Dict[str, Any]):
