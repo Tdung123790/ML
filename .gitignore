@@ -97,3 +97,5 @@ data/patent_master.csv
 data/raw/AI_ECOMMERCE_PATENTS-20261025T082811Z-1-001.zip
 fix_ripgrep.bat
 .clinerules
+fix_batch_a.js
+.clinerules

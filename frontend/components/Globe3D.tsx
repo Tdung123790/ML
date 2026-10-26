@@ -54,6 +54,7 @@ const Marker = ({ data, onSelect }: { data: MarkerData; onSelect: (m: MarkerData
   const [hovered, setHovered] = useState(false);
   const meshRef = useRef<THREE.Mesh>(null);
   const coreRef = useRef<THREE.Mesh>(null);
+  const vec = useRef(new THREE.Vector3());
 
   useFrame((state) => {
     if (meshRef.current && coreRef.current) {
@@ -62,7 +63,8 @@ const Marker = ({ data, onSelect }: { data: MarkerData; onSelect: (m: MarkerData
       meshRef.current.scale.set(s, s, s);
       
       const targetScale = hovered ? 1.5 : 1.0;
-      coreRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.15);
+      vec.current.set(targetScale, targetScale, targetScale);
+      coreRef.current.scale.lerp(vec.current, 0.15);
     }
   });
 
@@ -181,7 +183,8 @@ const RoadmapPopup = ({ data, onClose }: { data: MarkerData; onClose: () => void
         </div>
         <button
           onClick={onClose}
-          className="p-2 hover:bg-white/10 rounded-full transition-all active:scale-95 group text-slate-400 hover:text-white"
+          aria-label="Close dialog"
+          className="p-2 hover:bg-white/10 rounded-full transition-colors active:scale-95 group text-slate-400 hover:text-white"
         >
           <X size={20} />
         </button>
@@ -209,13 +212,6 @@ const RoadmapPopup = ({ data, onClose }: { data: MarkerData; onClose: () => void
         ))}
       </div>
 
-      <button
-        onClick={onClose}
-        className="w-full mt-10 py-4 bg-white text-slate-900 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-slate-100 transition-colors active:scale-[0.97] relative z-10"
-      >
-        Synchronize Data
-      </button>
-      
       <div className="absolute -top-20 -right-20 w-64 h-64 bg-indigo-500/20 rounded-full blur-[80px] pointer-events-none" />
     </motion.div>
   );
@@ -241,8 +237,7 @@ export default function Globe3D() {
           </h3>
           <h1 className="text-4xl font-light tracking-tighter text-white mt-2">Neural <span className="font-bold text-indigo-400">Nodes</span></h1>
           <p className="text-slate-400 text-xs mt-4 flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Live Network Status: 100% Operational
+            Demo data
           </p>
         </motion.div>
       </div>

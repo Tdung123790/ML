@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Upload, Database, FileText, PieChart, Loader2, AlertCircle, BarChart3, Hexagon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API_BASE_URL } from '../lib/api';
@@ -25,6 +25,17 @@ interface RecordSample {
   title: string;
   w_score: number;
   category: string;
+}
+
+interface KpiData {
+  row_count: number;
+  columns: string[];
+  unique_units: number;
+  data_quality: number;
+  missing_values_after_cleaning: number;
+  topics: TopicResult[];
+  sample_records: RecordSample[];
+  summary: string;
 }
 
 // --- Mock Data ---
@@ -64,42 +75,84 @@ const KPICard = ({ label, value, icon, trend }: KPI) => (
 
 // EXPLODING OBJECTS COMPONENT
 const ExplodingTopic = ({ topic }: { topic: TopicResult }) => {
+  const particles = useMemo(() => {
+    return topic.keywords.map((kw, idx) => {
+      const seed = (topic.id * 73) + (idx * 17);
+      const random1 = (seed % 100) / 100;
+      const random2 = ((seed * 13) % 100) / 100;
+
+      const baseAngle = (idx / topic.keywords.length) * Math.PI * 2;
+      const angleOffset = (random1 - 0.5) * 0.6;
+      const finalAngle = baseAngle + angleOffset;
+
+      // Đẩy bán kính ra thêm một chút (70px) để chừa không gian cho Hạt trung tâm
+      const radius = 75 + (random2 * 15); 
+
+      // Mở rộng trục X nhiều hơn để né các tên Cluster dài
+      const x = Math.cos(finalAngle) * radius * 1.45; 
+      const y = Math.sin(finalAngle) * radius * 0.6;
+
+      return {
+        kw,
+        x,
+        y,
+        delay: idx * 0.03 + (random1 * 0.04),
+        stiffness: 150 + (random1 * 100),
+        damping: 10 + (random2 * 5)
+      };
+    });
+  }, [topic]);
+
   return (
     <motion.div 
       className="relative flex items-center justify-center p-6 h-40 bg-slate-800/40 border border-white/5 rounded-[2rem] hover:bg-slate-800/80 hover:border-indigo-500/30 transition-colors cursor-crosshair group overflow-hidden"
       whileHover="hover"
       initial="rest"
     >
-      <div className="absolute z-10 text-center pointer-events-none">
-        <div className="flex justify-center mb-2 text-indigo-400/50 group-hover:text-indigo-400 transition-colors">
+      {/* 1. TRẠNG THÁI TĨNH (Toàn bộ cụm này sẽ tàng hình khi hover) */}
+      <div className="absolute z-10 text-center pointer-events-none transition-opacity duration-300 group-hover:opacity-0">
+        <div className="flex justify-center mb-2 text-indigo-400/50">
           <Hexagon size={24} />
         </div>
-        <p className="text-sm font-medium text-white group-hover:text-indigo-300 transition-colors">{topic.name}</p>
+        <p className="text-sm font-medium text-white">{topic.name}</p>
+        <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">
+          {topic.keywords.join(', ')}
+        </p>
       </div>
 
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        {topic.keywords.map((kw, idx) => {
-          const angle = (idx / topic.keywords.length) * Math.PI * 2;
-          const radius = 60; // Distance to explode to
-          const x = Math.cos(angle) * radius;
-          const y = Math.sin(angle) * radius;
+      {/* 2. TRẠNG THÁI BUNG NỔ (Chỉ hiện khi hover) */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+        
+        {/* HẠT TRUNG TÂM: Tên Cluster (Màu sáng hơn, chữ to hơn để làm điểm nhấn) */}
+        <motion.div
+          variants={{
+            rest: { scale: 0.5, opacity: 0, filter: "blur(4px)" },
+            hover: { 
+              scale: 1, opacity: 1, filter: "blur(0px)",
+              transition: { type: "spring", stiffness: 220, damping: 15 }
+            }
+          }}
+          className="absolute z-30 bg-indigo-500/40 backdrop-blur-md border border-indigo-400/60 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg shadow-[0_0_20px_rgba(99,102,241,0.6)]"
+        >
+          {topic.name}
+        </motion.div>
 
-          return (
-            <motion.div
-              key={kw}
-              variants={{
-                rest: { x: 0, y: 0, opacity: 0, scale: 0.5, filter: "blur(4px)" },
-                hover: { 
-                  x, y, opacity: 1, scale: 1, filter: "blur(0px)",
-                  transition: { type: "spring", stiffness: 200, damping: 12, delay: idx * 0.04 }
-                }
-              }}
-              className="absolute z-20 bg-indigo-500/20 backdrop-blur-md border border-indigo-500/30 text-indigo-200 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md whitespace-nowrap shadow-[0_0_15px_rgba(99,102,241,0.2)]"
-            >
-              {kw}
-            </motion.div>
-          );
-        })}
+        {/* CÁC HẠT TỪ KHÓA VỆ TINH (Bắn ra xung quanh) */}
+        {particles.map(({ kw, x, y, delay, stiffness, damping }) => (
+          <motion.div
+            key={kw}
+            variants={{
+              rest: { x: 0, y: 0, opacity: 0, scale: 0.5, filter: "blur(4px)" },
+              hover: { 
+                x, y, opacity: 1, scale: 1, filter: "blur(0px)",
+                transition: { type: "spring", stiffness, damping, delay }
+              }
+            }}
+            className="absolute z-20 bg-indigo-500/20 backdrop-blur-md border border-indigo-500/30 text-indigo-200 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md whitespace-nowrap shadow-[0_0_15px_rgba(99,102,241,0.2)]"
+          >
+            {kw}
+          </motion.div>
+        ))}
       </div>
     </motion.div>
   );
@@ -110,7 +163,7 @@ const ExplodingTopic = ({ topic }: { topic: TopicResult }) => {
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(false);
-  const [kpiData, setKpiData] = useState<any>(null);
+  const [kpiData, setKpiData] = useState<KpiData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -131,8 +184,8 @@ export default function Dashboard() {
       if (!res.ok) throw new Error('Upload failed');
       const data = await res.json();
       setKpiData(data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setLoading(false);
     }
@@ -148,48 +201,54 @@ export default function Dashboard() {
           <p className="text-slate-400 mt-1 text-sm">Upload and analyze datasets via the clean-pipeline.</p>
         </div>
         <div className="relative group">
-          <input
-            type="file"
-            accept=".csv"
-            onChange={handleFileUpload}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-20"
-            id="file-upload"
-            disabled={loading}
-          />
-          <button
-            className={`flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all active:scale-[0.97] border relative z-10
-              ${loading 
-                ? 'bg-slate-800/80 text-slate-500 border-white/5 backdrop-blur-md' 
-                : 'bg-white/10 backdrop-blur-md text-white border-white/20 group-hover:bg-white group-hover:text-slate-900 group-hover:border-white shadow-[0_0_20px_rgba(255,255,255,0.1)]'}`}
+          <label 
+            htmlFor="file-upload" 
+            className="cursor-pointer focus-within:ring-2 focus-within:ring-indigo-500 rounded-xl block"
           >
-            {loading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-            {loading ? 'Processing...' : 'Ingest CSV'}
-          </button>
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handleFileUpload}
+              className="sr-only"
+              id="file-upload"
+              disabled={loading}
+            />
+            <div
+              className={`flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-[background-color,border-color,color,transform] active:scale-[0.97] border relative z-10
+                ${loading 
+                  ? 'bg-slate-800/80 text-slate-500 border-white/5 backdrop-blur-md pointer-events-none' 
+                  : 'bg-white/10 backdrop-blur-md text-white border-white/20 group-hover:bg-white group-hover:text-slate-900 group-hover:border-white shadow-[0_0_20px_rgba(255,255,255,0.1)]'}`}
+            >
+              {loading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+              {loading ? 'Processing...' : 'Ingest CSV'}
+            </div>
+          </label>
         </div>
       </div>
 
       {/* KPI Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <KPICard label="Total Records" value={kpiData?.row_count || '24.8k'} icon={<Database size={20} />} trend="+12%" />
-        <KPICard label="Unique Units" value="1,242" icon={<PieChart size={20} />} />
-        <KPICard label="Data Quality" value="98.2%" icon={<AlertCircle size={20} />} trend="Stable" />
-        <KPICard label="Analysis Speed" value="450ms" icon={<BarChart3 size={20} />} />
+        <KPICard 
+          label="Total Records" 
+          value={kpiData?.row_count ?? '--'} 
+          icon={<Database size={20} />} 
+        />
+        <KPICard 
+          label="Unique Units" 
+          value={kpiData?.unique_units ?? '--'} 
+          icon={<PieChart size={20} />} 
+        />
+        <KPICard 
+          label="Data Quality" 
+          value={kpiData ? `${kpiData.data_quality}%` : '--'} 
+          icon={<AlertCircle size={20} />} 
+        />
+        <KPICard 
+          label="Analysis Speed" 
+          value={kpiData ? 'Live Data' : '--'} 
+          icon={<BarChart3 size={20} />} 
+        />
       </div>
-
-      <AnimatePresence>
-        {error && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0, clipPath: 'inset(0 0 100% 0)' }} 
-            animate={{ opacity: 1, height: 'auto', clipPath: 'inset(0 0 0 0)' }} 
-            exit={{ opacity: 0, height: 0, clipPath: 'inset(100% 0 0 0)' }}
-            transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-            className="bg-rose-500/10 backdrop-blur-md border border-rose-500/20 p-4 rounded-xl flex items-center gap-3 text-rose-400 text-sm overflow-hidden"
-          >
-            <AlertCircle size={18} />
-            {error}
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Main Analysis Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -201,15 +260,18 @@ export default function Dashboard() {
           <div className="flex justify-between items-center mb-8 relative z-10">
             <h3 className="text-lg font-medium text-white flex items-center gap-2">
               <Hexagon size={18} className="text-indigo-400" />
-              Topic Clusters (NMF)
+              {kpiData ? 'Topic Clusters (Live NMF)' : 'Topic Clusters (NMF) (Demo)'}
             </h3>
-            <span className="text-[9px] font-bold text-indigo-400/80 uppercase tracking-[0.2em] bg-indigo-500/10 px-3 py-1.5 rounded-lg border border-indigo-500/20">
-              Coherence: 0.68
-            </span>
+            {/* Chỉ hiện nhãn Coherence Demo khi chưa upload file */}
+            {!kpiData && (
+              <span className="text-[9px] font-bold text-indigo-400/80 uppercase tracking-[0.2em] bg-indigo-500/10 px-3 py-1.5 rounded-lg border border-indigo-500/20">
+                Coherence: 0.68 (Demo)
+              </span>
+            )}
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 relative z-10">
-             {TOPIC_RESULTS.map((topic) => (
+             {(kpiData?.topics?.length ? kpiData.topics : TOPIC_RESULTS).map((topic) => (
                 <ExplodingTopic key={topic.id} topic={topic} />
              ))}
           </div>
@@ -220,7 +282,7 @@ export default function Dashboard() {
           <div className="px-8 py-6 border-b border-white/10 relative z-10">
             <h3 className="text-lg font-medium text-white flex items-center gap-2">
               <FileText size={18} className="text-emerald-400" />
-              Top Signatures
+              {kpiData ? 'Top Signatures (W-Score)' : 'Top Signatures (Demo)'}
             </h3>
           </div>
           <div className="flex-1 overflow-y-auto p-4 relative z-10">
@@ -232,14 +294,15 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {SAMPLE_RECORDS.map((rec) => (
-                  <tr key={rec.id} className="group hover:bg-white/5 transition-colors duration-200">
+                {(kpiData?.sample_records?.length ? kpiData.sample_records : SAMPLE_RECORDS).map((rec) => (
+                  <tr key={rec.id} className="group hover:bg-white/5 transition-colors duration-200 cursor-default">
                     <td className="px-4 py-3">
                       <p className="text-xs font-medium text-slate-300 line-clamp-1 group-hover:text-white transition-colors">{rec.title}</p>
                       <p className="text-[10px] text-slate-500 mt-1 font-mono">{rec.id}</p>
                     </td>
                     <td className="px-4 py-3 text-right">
-                       <span className="font-mono text-[11px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1.5 rounded-md border border-emerald-400/20 shadow-[0_0_10px_rgba(52,211,153,0.1)]">
+                       {/* Đã thêm group-hover cho bóng đổ (glow), viền sáng hơn, và nền đậm hơn */}
+                       <span className="font-mono text-[11px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1.5 rounded-md border border-emerald-400/20 shadow-[0_0_10px_rgba(52,211,153,0.05)] group-hover:bg-emerald-400/20 group-hover:border-emerald-400/50 group-hover:text-emerald-300 group-hover:shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-all duration-300">
                          {rec.w_score.toFixed(4)}
                        </span>
                     </td>

@@ -15,7 +15,9 @@ Reply to me in Vietnamese. Keep code, identifiers and UI copy in English.
   backend/main.py uses relative imports, so never run it as `python backend/main.py`.
 - Frontend reaches the backend through API_BASE_URL in frontend/lib/api.ts.
   That file must exist and be committed. CORS only allows http://localhost:3000.
-
+- The shell is Windows. Never use bash syntax (heredocs, `cat <<`, sed, awk, `&&` chains).
+- Never write helper scripts that search-and-replace source files. Edit with file tools only.
+- Do not start or stop dev servers yourself.
 ## Backend rules
 - Every user-uploaded CSV MUST go through `clean_data()` before EDA or inference.
 - Load ML artifacts once, in the FastAPI `lifespan`. Never load per request.

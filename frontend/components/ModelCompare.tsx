@@ -31,7 +31,7 @@ const MatrixCell = ({ value, max }: { value: number; max: number }) => {
   const intensity = value / max;
   return (
     <div 
-      className="h-16 flex items-center justify-center font-mono text-sm rounded-xl border transition-all duration-300"
+      className="h-16 flex items-center justify-center font-mono text-sm rounded-xl border transition-colors duration-300"
       style={{ 
         backgroundColor: `rgba(99, 102, 241, ${intensity * 0.4 + 0.05})`,
         borderColor: `rgba(255, 255, 255, ${intensity * 0.2 + 0.05})`,
@@ -50,7 +50,8 @@ export default function ModelCompare() {
   const [title, setTitle] = useState('');
   const [abstract, setAbstract] = useState('');
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<{ prediction: string; confidence: number; model_version: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -86,16 +87,18 @@ export default function ModelCompare() {
     if (!title || !abstract) return;
 
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, abstract }),
       });
+      if (!res.ok) throw new Error("Inference failed");
       const data = await res.json();
       setResult(data);
-    } catch (error) {
-      console.error("Prediction failed", error);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -123,6 +126,7 @@ export default function ModelCompare() {
           <div className="absolute inset-0 bg-slate-900/20 backdrop-blur-xl rounded-[3rem] border border-white/5 pointer-events-none" style={{ transform: "translateZ(-20px)" }} />
 
           {/* Metrics Row - Popped up in Z space */}
+          <div className="text-[10px] text-slate-400 mb-2 font-bold uppercase tracking-widest pl-2">Demo Data</div>
           <div className="grid grid-cols-3 gap-4 relative z-10" style={{ transformStyle: "preserve-3d", transform: "translateZ(30px)" }}>
             <div className="bg-slate-900/60 backdrop-blur-xl p-6 rounded-[2rem] border border-white/10 hover:bg-slate-800/60 transition-colors shadow-2xl">
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-2">Accuracy</p>
@@ -134,8 +138,8 @@ export default function ModelCompare() {
             </div>
             <div className="bg-slate-900/60 backdrop-blur-xl p-6 rounded-[2rem] border border-white/10 flex items-center justify-between hover:bg-slate-800/60 transition-colors shadow-2xl">
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-2">Status</p>
-                <h4 className="text-3xl font-light text-emerald-400">Live</h4>
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-2">Mode</p>
+                <h4 className="text-3xl font-light text-emerald-400">Demo</h4>
               </div>
               <Activity className="text-emerald-500/40" size={48} />
             </div>
@@ -147,7 +151,7 @@ export default function ModelCompare() {
               <AlertTriangle size={20} />
             </div>
             <div className="flex-1">
-              <h5 className="text-sm font-medium text-amber-300">Temporal Drift Detected</h5>
+              <h5 className="text-sm font-medium text-amber-300">Temporal Drift Detected (Demo)</h5>
               <p className="text-[11px] text-amber-500/80 mt-1">Model performance may degrade on datasets post-2024. Retraining recommended.</p>
             </div>
           </div>
@@ -157,7 +161,7 @@ export default function ModelCompare() {
             <div className="flex justify-between items-center mb-8" style={{ transform: "translateZ(20px)" }}>
               <h3 className="text-xl font-medium text-white flex items-center gap-3">
                 <LayoutGrid size={20} className="text-indigo-400" />
-                Confusion Matrix
+                Confusion Matrix <span className="text-xs text-slate-500 font-normal ml-2">(Demo Data)</span>
               </h3>
               <div className="flex gap-4 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">
                 <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-indigo-500/40"/> Alpha</span>
@@ -190,7 +194,7 @@ export default function ModelCompare() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Enter document title..."
-                  className="w-full bg-slate-950/60 border border-white/10 rounded-2xl px-5 py-4 text-sm text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all placeholder:text-slate-600 shadow-inner"
+                  className="w-full bg-slate-950/60 border border-white/10 rounded-2xl px-5 py-4 text-base text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-colors placeholder:text-slate-600 shadow-inner"
                 />
               </div>
               <div>
@@ -200,7 +204,7 @@ export default function ModelCompare() {
                   onChange={(e) => setAbstract(e.target.value)}
                   placeholder="Paste context data here..."
                   rows={5}
-                  className="w-full bg-slate-950/60 border border-white/10 rounded-2xl px-5 py-4 text-sm text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all resize-none placeholder:text-slate-600 shadow-inner"
+                  className="w-full bg-slate-950/60 border border-white/10 rounded-2xl px-5 py-4 text-base text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-colors resize-none placeholder:text-slate-600 shadow-inner"
                 />
               </div>
               
@@ -208,7 +212,7 @@ export default function ModelCompare() {
                  <button
                    type="submit"
                    disabled={loading || !title || !abstract}
-                   className="w-full bg-white text-slate-900 py-4 rounded-2xl font-bold text-[11px] uppercase tracking-[0.2em] transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-200 flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+                   className="w-full bg-white text-slate-900 py-4 rounded-2xl font-bold text-[11px] uppercase tracking-[0.2em] transition-[background-color,opacity,transform] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-200 flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(255,255,255,0.15)]"
                  >
                    {loading ? <Search className="animate-spin" size={16} /> : <CheckCircle2 size={16} />}
                    {loading ? 'Analyzing Vector...' : 'Execute Model'}
@@ -217,6 +221,18 @@ export default function ModelCompare() {
             </form>
 
             <AnimatePresence>
+              {error && (
+                <motion.div
+                  role="alert"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-4 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm flex items-center gap-3 relative z-10"
+                >
+                  <AlertTriangle size={18} />
+                  {error}
+                </motion.div>
+              )}
               {result && (
                 <motion.div
                   initial={{ opacity: 0, height: 0, clipPath: 'inset(0 0 100% 0)' }}
@@ -226,7 +242,7 @@ export default function ModelCompare() {
                   className="mt-8 pt-8 border-t border-white/10 relative z-10"
                 >
                   <div className="flex justify-between items-center mb-5">
-                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.2em]">Prediction Result</span>
+                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.2em]">Prediction Result (Demo)</span>
                     {result.confidence < 0.9 && (
                       <span className="text-[9px] bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded font-bold uppercase tracking-widest border border-amber-500/20">
                         Human Review Req

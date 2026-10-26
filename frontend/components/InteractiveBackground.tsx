@@ -6,7 +6,6 @@ import * as THREE from 'three';
 
 function Particles({ count = 1500 }) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
-  const { mouse, viewport } = useThree();
 
   const particles = useMemo(() => {
     const temp = [];
@@ -29,8 +28,6 @@ function Particles({ count = 1500 }) {
       let { t, factor, speed, xFactor, yFactor, zFactor } = particle;
 
       t = particle.t += speed / 2;
-      const a = Math.cos(t) + Math.sin(t * 1) / 10;
-      const b = Math.sin(t) + Math.cos(t * 2) / 10;
       const s = Math.cos(t);
 
       particle.mx += (state.pointer.x * state.viewport.width - particle.mx) * 0.01;
@@ -66,10 +63,10 @@ function Particles({ count = 1500 }) {
   );
 }
 
-export default function InteractiveBackground() {
+export default function InteractiveBackground({ paused }: { paused?: boolean }) {
   return (
     <div className="fixed inset-0 z-[-1] pointer-events-none bg-slate-950">
-      <Canvas camera={{ position: [0, 0, 50], fov: 60 }}>
+      <Canvas frameloop={paused ? "never" : "always"} camera={{ position: [0, 0, 50], fov: 60 }}>
         <Particles />
       </Canvas>
     </div>
