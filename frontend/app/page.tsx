@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
-import { LayoutDashboard, BarChart2, Globe, MessageSquare, ShieldCheck, TrendingUp } from 'lucide-react';
-
+import HomeTab from '../components/HomeTab'; // Thêm dòng này
+import { LayoutDashboard, BarChart2, Globe, MessageSquare, ShieldCheck, TrendingUp, Home as HomeIcon } from 'lucide-react'; // Thêm HomeIcon
 import Dashboard from '../components/Dashboard';
 import ModelCompare from '../components/ModelCompare';
 import Globe3D from '../components/Globe3D';
@@ -11,7 +11,8 @@ import ChatAgent from '../components/ChatAgent';
 import InteractiveBackground from '../components/InteractiveBackground';
 import Forecasting from '../components/Forecasting';
 // --- Types ---
-type TabId = 'dashboard' | 'compare' | 'forecast' | 'globe' | 'chat';
+type TabId = 'home' | 'dashboard' | 'compare' | 'forecast' | 'globe' | 'chat'; // Thêm 'home'
+
 
 interface NavItem {
   id: TabId;
@@ -20,14 +21,15 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home', icon: <HomeIcon size={18} /> }, // Tab Home mới
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
   { id: 'compare', label: 'Model Compare', icon: <BarChart2 size={18} /> },
-  { id: 'forecast', label: 'Forecasting', icon: <TrendingUp size={18} /> }, // Tab mới
+  { id: 'forecast', label: 'Forecasting', icon: <TrendingUp size={18} /> },
   { id: 'globe', label: '3D Roadmap', icon: <Globe size={18} /> },
   { id: 'chat', label: 'AI Agent', icon: <MessageSquare size={18} /> },
 ];
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<TabId>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabId>('home');
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function Home() {
       if (tab && NAV_ITEMS.some(i => i.id === tab)) {
         setActiveTab(tab);
       } else {
-        setActiveTab('dashboard');
+        setActiveTab('home');
       }
     };
 
@@ -111,6 +113,15 @@ export default function Home() {
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} // Elegant, slow-in, fast-out curve
                 className="w-full h-full"
               >
+                 {activeTab === 'home' && (
+                   <HomeTab
+                     onNavigate={(tab) => {
+                       if (NAV_ITEMS.some((item) => item.id === tab)) {
+                         setActiveTab(tab as TabId);
+                       }
+                     }}
+                   />
+                 )}
                  {activeTab === 'dashboard' && <Dashboard />}
                  {activeTab === 'compare' && <ModelCompare />}
                  {activeTab === 'forecast' && <Forecasting />} {/* Render component mới */}
