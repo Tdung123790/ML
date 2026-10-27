@@ -35,12 +35,12 @@ def check_invariants(store: RunStore) -> List[Dict[str, str]]:
         
         total_n = conf_matrix.sum()
         if total_n != metrics_n:
-            fail("CLASSIFIER_N_MISMATCH", "Tổng số dòng trong ma trận lỗi không khớp với metrics file", metrics_n, total_n)
+            fail("CLASSIFIER_N_MISMATCH", "Total rows in confusion matrix do not match metrics file", metrics_n, total_n)
             
         trace = np.trace(conf_matrix)
         acc = trace / total_n if total_n else 0
         if not np.isclose(acc, metrics_acc, atol=1e-6):
-            fail("CLASSIFIER_ACC_MISMATCH", "Accuracy tự tính lại từ ma trận lỗi khác với metrics file", metrics_acc, acc)
+            fail("CLASSIFIER_ACC_MISMATCH", "Recomputed accuracy from confusion matrix differs from metrics file", metrics_acc, acc)
 
         # Tính lại macro F1
         f1s = []
@@ -55,17 +55,17 @@ def check_invariants(store: RunStore) -> List[Dict[str, str]]:
         
         macro_f1 = float(np.mean(f1s)) if f1s else 0.0
         if not np.isclose(macro_f1, metrics_f1, atol=1e-6):
-            fail("CLASSIFIER_F1_MISMATCH", "Macro F1 tự tính lại từ ma trận lỗi khác với metrics file", metrics_f1, macro_f1)
+            fail("CLASSIFIER_F1_MISMATCH", "Recomputed macro F1 from confusion matrix differs from metrics file", metrics_f1, macro_f1)
             
     except NoData:
         pass
     except Exception as e:
-        fail("CLASSIFIER_CHECK_ERROR", f"Không thể verify classifier metrics: {e}", "-", "-")
+        fail("CLASSIFIER_CHECK_ERROR", f"Could not verify classifier metrics: {e}", "-", "-")
 
     # 3. Đối chiếu Forecast metrics (R2, MAE, RMSE) từ file errors
     try:
         metrics_df = store.get_csv("forecast_locked_2024_2026_metrics.csv")
-        errors_df = store.get_csv("forecast_locked_domain_errors.csv")
+        errors_df = store.get_csv("forecast_locked_domain_errors.csv", copy=True)
         
         # Cast riêng số thực để tính toán
         errors_df['actual'] = pd.to_numeric(errors_df['actual'], errors='coerce')
@@ -91,15 +91,15 @@ def check_invariants(store: RunStore) -> List[Dict[str, str]]:
                 m_rmse = float(m_row['RMSE'].iloc[0])
                 
                 if not np.isclose(r2, m_r2, atol=1e-6):
-                    fail("FORECAST_R2_MISMATCH", f"R2 không khớp ở ({scope}/{period}/{year})", m_r2, r2)
+                    fail("FORECAST_R2_MISMATCH", f"R2 mismatch at ({scope}/{period}/{year})", m_r2, r2)
                 if not np.isclose(mae, m_mae, atol=1e-6):
-                    fail("FORECAST_MAE_MISMATCH", f"MAE không khớp ở ({scope}/{period}/{year})", m_mae, mae)
+                    fail("FORECAST_MAE_MISMATCH", f"MAE mismatch at ({scope}/{period}/{year})", m_mae, mae)
                 if not np.isclose(rmse, m_rmse, atol=1e-6):
-                    fail("FORECAST_RMSE_MISMATCH", f"RMSE không khớp ở ({scope}/{period}/{year})", m_rmse, rmse)
+                    fail("FORECAST_RMSE_MISMATCH", f"RMSE mismatch at ({scope}/{period}/{year})", m_rmse, rmse)
     except NoData:
         pass
     except Exception as e:
-        fail("FORECAST_CHECK_ERROR", f"Không thể verify forecast metrics: {e}", "-", "-")
+        fail("FORECAST_CHECK_ERROR", f"Could not verify forecast metrics: {e}", "-", "-")
 
     # 4. Kiểm chứng số lượng unique units
     try:
@@ -108,22 +108,22 @@ def check_invariants(store: RunStore) -> List[Dict[str, str]]:
         unique_units_df = store.get_csv("patent_unique_units.csv")
         obs_n = len(unique_units_df)
         if expected_n != obs_n:
-            fail("N_UNIQUE_MISMATCH", "Tổng canonical units không khớp manifest", expected_n, obs_n)
+            fail("N_UNIQUE_MISMATCH", "Total canonical units mismatch with manifest", expected_n, obs_n)
     except NoData:
         pass
     except Exception as e:
-        fail("UNIQUE_UNITS_ERROR", f"Không thể verify unique units: {e}", "-", "-")
+        fail("UNIQUE_UNITS_ERROR", f"Could not verify unique units: {e}", "-", "-")
 
     # 5. Kiểm tra data_quality_audit
     try:
         audit_df = store.get_csv("data_quality_audit.csv")
         failed_rows = audit_df[audit_df['pass'].astype(str).str.upper() == 'FALSE']
         if not failed_rows.empty:
-            fail("DATA_QUALITY_FAIL", "Phát hiện rows không pass kiểm định chất lượng", "0 failed rows", f"{len(failed_rows)} failed rows")
+            fail("DATA_QUALITY_FAIL", "Detected rows failing quality audit", "0 failed rows", f"{len(failed_rows)} failed rows")
     except NoData:
         pass
     except Exception as e:
-        fail("QUALITY_AUDIT_ERROR", f"Không thể đọc quality audit: {e}", "-", "-")
+        fail("QUALITY_AUDIT_ERROR", f"Could not read quality audit: {e}", "-", "-")
 
     # 6. Đảm bảo đúng 8 domain công nghệ cho mỗi tổ hợp phân tích
     try:
@@ -131,18 +131,18 @@ def check_invariants(store: RunStore) -> List[Dict[str, str]]:
         for (scope, period, year), group in domain_df.groupby(['scope', 'period', 'year']):
             n_domains = group['domain'].nunique()
             if n_domains != 8:
-                fail("DOMAIN_COUNT_MISMATCH", f"annual_domain_counts thiếu domain ({scope}/{period}/{year})", 8, n_domains)
+                fail("DOMAIN_COUNT_MISMATCH", f"annual_domain_counts missing domain ({scope}/{period}/{year})", 8, n_domains)
     except NoData:
         pass
     except Exception as e:
-        fail("DOMAIN_COUNT_ERROR", f"Lỗi parse annual_domain_counts: {e}", "-", "-")
+        fail("DOMAIN_COUNT_ERROR", f"Error parsing annual_domain_counts: {e}", "-", "-")
 
     try:
         errors_df = store.get_csv("forecast_locked_domain_errors.csv")
         for (scope, period, year), group in errors_df.groupby(['scope', 'period', 'test_year']):
             n_domains = group['domain'].nunique()
             if n_domains != 8:
-                fail("DOMAIN_COUNT_MISMATCH", f"forecast_locked thiếu domain ({scope}/{period}/{year})", 8, n_domains)
+                fail("DOMAIN_COUNT_MISMATCH", f"forecast_locked missing domain ({scope}/{period}/{year})", 8, n_domains)
     except NoData:
         pass
     except Exception as e:

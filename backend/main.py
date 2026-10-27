@@ -6,7 +6,7 @@ import re
 import time
 import json
 import io
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import UploadFile, File, HTTPException
 from fastapi.responses import StreamingResponse
 from config import DATA_DIR, MAX_UPLOAD_MB
@@ -17,7 +17,25 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOWED_ORIGINS, MIN_UNITS_FOR_COUNTRY_ROADMAP
 from store import RunStore, NoData
-from schemas import *
+from schemas import (
+    ErrorEnvelope, ErrorDetail, MetaResponse, MetaData, KPIs, CoverageInfo,
+    CompletenessInfo, RunInfo, EDATrendResponse, EDATrendPoint, EDATrendData,
+    EDAHeatmapResponse, EDAHeatmapPoint, EDAHeatmapData, EDASourcesResponse,
+    EDASourcePoint, EDASourcesData, EDACountriesResponse, EDACountryPoint,
+    EDACountriesData, EDAQualityResponse, EDAQualityData, TopicsResponse,
+    TopicResult, TopicsData, TopicExamplesResponse, TopicExample, TopicExamplesData,
+    PatentSearchResponse, PatentSearchItem, PatentSearchData, PatentDetailResponse,
+    PatentDetailData, ModelsSetupResponse, ModelsSetupData, ModelsLeaderboardResponse,
+    ModelsLeaderboardData, ModelsTuningResponse, ModelsTuningData, ClassifyResponse,
+    ClassifyRequest, ClassifyResultData, ClassifyFlagResponse, ClassifyFlagRequest,
+    ClassifyFlagResultData, ForecastResponse, ForecastScenario, ForecastFutureData,
+    ForecastTableResponse, ForecastTableData, ForecastMetricsResponse,
+    ForecastMetricsData, UploadPreviewResponse, UploadPreviewData, UploadAnalyzeResponse,
+    UploadAnalyzeData, AtlasCountriesResponse, AtlasCountryItem, AtlasUnmappedData,
+    AtlasCountriesData, AtlasCountryProfileResponse, AtlasCountryProfileData,
+    AtlasCompareResponse, AtlasCompareCountryData, AtlasCompareData, ChatResponse,
+    ChatRequest, ChatData, ToolCallRecord, TechMixItem
+)
 from invariants import check_invariants
 
 logging.basicConfig(level=logging.INFO)
@@ -31,18 +49,19 @@ state = AppState()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Khởi tạo RunStore và nạp dữ liệu cache...")
+    logger.info("Initializing RunStore and loading cache...")
     state.store = RunStore()
+    logger.info(f"Using ACTIVE RUN: {state.store.run_id}")
     
     try:
         state.classifier = state.store.get_joblib("selected_classifier.joblib")
-        logger.info("Đã nạp selected_classifier vào bộ nhớ.")
+        logger.info("Loaded selected_classifier into memory.")
     except Exception as e:
-        logger.warning(f"Không thể nạp selected_classifier: {e}")
+        logger.warning(f"Could not load selected_classifier: {e}")
         state.classifier = None
         
     yield
-    logger.info("Đóng ứng dụng...")
+    logger.info("Shutting down application...")
     state.store = None
     state.classifier = None
 
@@ -62,88 +81,118 @@ async def nodata_exception_handler(request: Request, exc: NoData):
     return JSONResponse(
         status_code=404,
         content=ErrorEnvelope(
-            error=ErrorDetail(code="NOT_FOUND", message="Không tìm thấy dữ liệu yêu cầu.")
+            error=ErrorDetail(code="NOT_FOUND", message="Requested data not found.")
+        ).model_dump()
+    )
+
+@app.exception_handler(ValueError)
+async def value_error_handler(request: Request, exc: ValueError):
+    logger.warning(f"ValueError: {str(exc)}")
+    return JSONResponse(
+        status_code=400,
+        content=ErrorEnvelope(
+            error=ErrorDetail(code="BAD_INPUT", message=str(exc))
         ).model_dump()
     )
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Lỗi hệ thống không mong muốn: {str(exc)}", exc_info=True)
+    logger.error(f"Unexpected system error: {str(exc)}", exc_info=True)
     return JSONResponse(
         status_code=500,
         content=ErrorEnvelope(
-            error=ErrorDetail(code="INTERNAL", message="Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.")
+            error=ErrorDetail(code="INTERNAL", message="An internal system error occurred. Please try again later.")
         ).model_dump()
     )
 
 @app.get("/api/meta", response_model=MetaResponse)
-async def get_meta():
+def get_meta():
     store = state.store
-    
-    # 1. Đọc dữ liệu từ store
-    master = store.get_csv("patent_master_rebuilt_from_source.csv")
-    units = store.get_csv("patent_unique_units.csv")
+    if "meta_response" in store._cache:
+        return store._cache["meta_response"]
+        
     manifest = store.get_json("run_manifest.json")
+    try:
+        manifest_extra = store.get_json("manifest_extra.json")
+    except NoData:
+        manifest_extra = {}
+    models_df = store.get_csv("round1_5_classifier_models.csv")
+    units = store.get_csv("patent_unique_units.csv")
     
-    # 2. Tính KPIs
-    raw_records = len(master)
-    unique_units = len(units)
+    raw_records = int(manifest.get("n_source_master_rows", 0))
+    unique_units = int(manifest.get("n_unique_units", 0))
+    models_compared = len(models_df)
+    completeness_share = float(manifest_extra.get("completeness_share", 0.0))
     
     if 'publication_date' in units.columns:
         dates = pd.to_datetime(units['publication_date'], errors='coerce')
         first_date = dates.min().strftime('%Y-%m-%d') if not dates.empty and not pd.isna(dates.min()) else ""
         last_date = dates.max().strftime('%Y-%m-%d') if not dates.empty and not pd.isna(dates.max()) else ""
+        years = pd.to_datetime(units['publication_date'], errors='coerce').dt.year
+        partial_year = int(years.max()) if not years.empty and not pd.isna(years.max()) else None
     else:
-        first_date, last_date = "", ""
-    
-    valid_mask = (master.get('title', pd.Series(dtype=str)) != "") & \
-                 (master.get('abstract', pd.Series(dtype=str)) != "") & \
-                 (master.get('publication_date', pd.Series(dtype=str)) != "")
-    completeness_share = float(valid_mask.sum() / raw_records) if raw_records > 0 else 0.0
-    
-    # 3. Thông tin Run và Envelope
+        first_date, last_date, partial_year = "", "", None
+        
     run_info = store.get_run_info(evaluated_period=f"{first_date} to {last_date}", sample_size=unique_units)
     
-    # 4. Gom nhóm Cảnh báo & Invariants
+    import math
+    def clean_floats(obj):
+        if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+            return None
+        if isinstance(obj, dict):
+            return {k: clean_floats(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [clean_floats(v) for v in obj]
+        return obj
+
     warnings = []
+    if not manifest_extra:
+        warnings.append({"code": "MISSING_ARTIFACTS", "severity": "warning", "message": "Missing manifest_extra.json. Please run build_artifacts.py script."})
+
     if run_info.is_demo:
-        warnings.append("is_demo")
+        warnings.append({"code": "IS_DEMO", "severity": "warning", "message": "Demo data."})
         
-    label_status = manifest.get("coder_metrics", {}).get("label_status")
+    coder_metrics = clean_floats(manifest.get("coder_metrics", {}))
+    label_status = coder_metrics.get("label_status")
     if label_status:
-        warnings.append(f"Label Status: {label_status}")
+        warnings.append({"code": "LABEL_STATUS", "severity": "warning", "message": f"Label Status: {label_status}"})
         
     scope_warning = manifest.get("scope_warning")
     if scope_warning:
-        warnings.append(f"Scope: {scope_warning}")
+        warnings.append({"code": "SCOPE_WARNING", "severity": "info", "message": f"Scope: {scope_warning}"})
         
-    failures = check_invariants(store)
+    if "invariants_failures" not in store._cache:
+        store._cache["invariants_failures"] = check_invariants(store)
+    failures = store._cache["invariants_failures"]
+    
     for f in failures:
-        warnings.append(f"Lỗi toàn vẹn ({f['code']}): {f['message']} - Kì vọng: {f['expected']}, Thực tế: {f['observed']}")
+        warnings.append({"code": "CLASSIFIER_INVARIANT", "severity": "error", "message": f"Integrity error ({f['code']}): {f['message']} - Expected: {f['expected']}, Observed: {f['observed']}"})
         
-    return MetaResponse(
+    resp = MetaResponse(
         run=run_info,
         data=MetaData(
             kpis=KPIs(
                 raw_records=raw_records,
                 unique_units=unique_units,
-                models_compared=5,
+                models_compared=models_compared,
                 coverage=CoverageInfo(
                     first_date=first_date,
                     last_date=last_date,
-                    partial_year=2026
+                    partial_year=partial_year
                 ),
                 completeness=CompletenessInfo(
                     title_abstract_date_non_empty_share=completeness_share,
-                    rule="Tỷ lệ hồ sơ có đầy đủ tiêu đề, tóm tắt và ngày công bố"
+                    rule="Share of records with non-empty title, abstract, and publication date"
                 )
             ),
             warnings=warnings
         )
     )
+    store._cache["meta_response"] = resp
+    return resp
 
 @app.get("/api/eda/trend", response_model=EDATrendResponse)
-async def get_eda_trend(granularity: str = "year", country: str = None, source: str = None, technology: str = None):
+def get_eda_trend(granularity: str = "year", country: str = None, technology: str = None):
     store = state.store
     series = []
     source_file = "eda_unique_by_year.csv"
@@ -151,11 +200,16 @@ async def get_eda_trend(granularity: str = "year", country: str = None, source: 
     if granularity == "month":
         df = store.get_csv("eda_monthly_counts.csv")
         source_file = "eda_monthly_counts.csv"
+        max_year = df['year'].astype(int).max() if not df.empty else None
         for _, row in df.iterrows():
             y = str(row['year'])
             m = int(row['month'])
-            series.append(EDATrendPoint(time=f"{y}-{m:02d}", count=int(row['n_units']), is_partial=(y == "2026")))
+            is_p = (int(row['year']) == max_year) if max_year else False
+            series.append(EDATrendPoint(time=f"{y}-{m:02d}", count=int(row['n_units']), is_partial=is_p))
     else:
+        unique_df = store.get_csv("eda_unique_by_year.csv")
+        max_year = unique_df['publication_year'].astype(int).max() if not unique_df.empty else None
+
         if country or technology:
             df = store.get_csv("full_patent_ml_predictions.csv")
             source_file = "full_patent_ml_predictions.csv"
@@ -165,12 +219,15 @@ async def get_eda_trend(granularity: str = "year", country: str = None, source: 
                 df = df[df['technologies'].fillna("").str.contains(technology, regex=False)]
             counts = df.groupby('publication_year').size()
             for y, c in counts.items():
-                series.append(EDATrendPoint(time=str(y), count=int(c), is_partial=(str(y) == "2026")))
+                is_p = (int(y) == max_year) if max_year else False
+                series.append(EDATrendPoint(time=str(y), count=int(c), is_partial=is_p))
         else:
-            df = store.get_csv("eda_unique_by_year.csv")
+            df = unique_df
+            source_file = "eda_unique_by_year.csv"
             for _, row in df.iterrows():
                 y = str(row['publication_year'])
-                series.append(EDATrendPoint(time=y, count=int(row['n_unique_units']), is_partial=(y == "2026")))
+                is_p = (int(y) == max_year) if max_year else False
+                series.append(EDATrendPoint(time=y, count=int(row['n_unique_units']), is_partial=is_p))
                 
     # Sắp xếp lại theo thời gian
     series = sorted(series, key=lambda x: x.time)
@@ -181,7 +238,7 @@ async def get_eda_trend(granularity: str = "year", country: str = None, source: 
     )
 
 @app.get("/api/eda/heatmap", response_model=EDAHeatmapResponse)
-async def get_eda_heatmap():
+def get_eda_heatmap():
     df = state.store.get_csv("eda_monthly_counts.csv")
     pts = [EDAHeatmapPoint(year=int(row['year']), month=int(row['month']), count=int(row['n_units'])) for _, row in df.iterrows()]
     return EDAHeatmapResponse(
@@ -190,7 +247,7 @@ async def get_eda_heatmap():
     )
 
 @app.get("/api/eda/sources", response_model=EDASourcesResponse)
-async def get_eda_sources():
+def get_eda_sources():
     df = state.store.get_csv("agg_source_year.csv")
     pts = [EDASourcePoint(source=str(row['source_systems']), year=int(row['publication_year']), count=int(row['n'])) for _, row in df.iterrows()]
     return EDASourcesResponse(
@@ -199,8 +256,8 @@ async def get_eda_sources():
     )
 
 @app.get("/api/eda/countries", response_model=EDACountriesResponse)
-async def get_eda_countries(top: int = 15):
-    df = state.store.get_csv("eda_countries.csv")
+def get_eda_countries(top: int = 15):
+    df = state.store.get_csv("eda_countries.csv", copy=True)
     df['n_unique_units'] = pd.to_numeric(df['n_unique_units'], errors='coerce').fillna(0)
     df = df.sort_values('n_unique_units', ascending=False).head(top)
     pts = [EDACountryPoint(country=str(row['country']), count=int(row['n_unique_units'])) for _, row in df.iterrows()]
@@ -210,7 +267,7 @@ async def get_eda_countries(top: int = 15):
     )
 
 @app.get("/api/eda/quality", response_model=EDAQualityResponse)
-async def get_eda_quality():
+def get_eda_quality():
     store = state.store
     missingness = store.get_csv("eda_missingness.csv").to_dict(orient='records')
     provenance = store.get_csv("eda_source_provenance.csv").to_dict(orient='records')
@@ -229,7 +286,7 @@ async def get_eda_quality():
     )
 
 @app.get("/api/topics", response_model=TopicsResponse)
-async def get_topics():
+def get_topics():
     store = state.store
     topics_df = store.get_csv("selected_nmf_topics.csv")
     sample_df = store.get_csv("selected_nmf_assignments_sample.csv")
@@ -251,6 +308,8 @@ async def get_topics():
         
     year_counts = sample_df.groupby(['publication_year', 'topic_id']).size().reset_index(name='count').to_dict(orient='records')
     
+    leaderboard = counts_df.to_dict(orient='records')
+    
     return TopicsResponse(
         run=store.get_run_info(sample_size=len(sample_df)),
         data=TopicsData(
@@ -258,12 +317,13 @@ async def get_topics():
             year_counts=year_counts,
             selection_score_nmf=score,
             sample_size=len(sample_df),
+            leaderboard=leaderboard,
             source_files=["selected_nmf_topics.csv", "selected_nmf_assignments_sample.csv", "round3_5_NMF_topic_counts.csv"]
         )
     )
 
 @app.get("/api/topics/{topic_id}/examples", response_model=TopicExamplesResponse)
-async def get_topic_examples(topic_id: int, limit: int = 10):
+def get_topic_examples(topic_id: int, limit: int = 10):
     store = state.store
     sample_df = store.get_csv("selected_nmf_assignments_sample.csv")
     units_df = store.get_csv("patent_unique_units.csv")
@@ -275,10 +335,12 @@ async def get_topic_examples(topic_id: int, limit: int = 10):
         cid = row['canonical_unit_id']
         unit_row = units_df[units_df['canonical_unit_id'] == cid]
         title = str(unit_row.iloc[0]['title']) if not unit_row.empty else "Unknown"
+        patent_lookup_url = str(unit_row.iloc[0]['patent_lookup_url']) if not unit_row.empty and 'patent_lookup_url' in unit_row.columns else ""
         examples.append(TopicExample(
             canonical_unit_id=str(cid),
             publication_year=str(row['publication_year']),
-            title=title
+            title=title,
+            patent_lookup_url=patent_lookup_url
         ))
         
     return TopicExamplesResponse(
@@ -291,63 +353,96 @@ async def get_topic_examples(topic_id: int, limit: int = 10):
         )
 
 @app.get("/api/patents/search", response_model=PatentSearchResponse)
-async def search_patents(q: str = "", year: str = None, country: str = None, label: str = None, limit: int = 20):
+def search_patents(q: str = "", year: str = None, country: str = None, label: str = None, limit: int = 20):
+    if limit > 100:
+        limit = 100
     conn = state.store.get_sqlite_conn()
-    cursor = conn.cursor()
-    
-    query_parts = []
-    params = []
-    
-    if q:
-        query_parts.append("patents MATCH ?")
-        params.append(q)
-    
-    if year:
-        query_parts.append("publication_year = ?")
-        params.append(year)
+    try:
+        cursor = conn.cursor()
         
-    if country:
-        query_parts.append("country = ?")
-        params.append(country)
+        query_parts = []
+        params = []
         
-    if label:
-        query_parts.append("predicted_R_label = ?")
-        params.append(label)
+        if q:
+            tokens = [t for t in re.sub(r'[^a-zA-Z0-9\s]', ' ', q).split() if t]
+            if tokens:
+                safe_q = " ".join([f'"{t}"' for t in tokens])
+                query_parts.append("patents MATCH ?")
+                params.append(safe_q)
+            else:
+                return PatentSearchResponse(
+                    run=state.store.get_run_info(),
+                    data=PatentSearchData(results=[], source_file="patents.sqlite")
+                )
         
-    where_clause = " AND ".join(query_parts) if query_parts else ""
-    sql = "SELECT record_id, canonical_unit_id, title, publication_year, country, predicted_R_label FROM patents"
-    if where_clause:
-        sql += f" WHERE {where_clause}"
-    sql += " LIMIT ?"
-    
-    params.append(limit)
-    cursor.execute(sql, params)
-    rows = cursor.fetchall()
-    conn.close()
-    
-    results = [PatentSearchItem(**dict(row)) for row in rows]
+        if year:
+            query_parts.append("publication_year = ?")
+            params.append(year)
+            
+        if country:
+            query_parts.append("country = ?")
+            params.append(country)
+            
+        if label:
+            query_parts.append("predicted_R_label = ?")
+            params.append(label)
+            
+        where_clause = " AND ".join(query_parts) if query_parts else ""
+        sql = "SELECT record_id, canonical_unit_id, title, publication_year, country, predicted_R_label FROM patents"
+        if where_clause:
+            sql += f" WHERE {where_clause}"
+            
+        if q and tokens:
+            sql += " ORDER BY rank"
+            
+        sql += " LIMIT ?"
+        params.append(limit)
+        
+        cursor.execute(sql, params)
+        rows = cursor.fetchall()
+        results = [PatentSearchItem(**dict(row)) for row in rows]
+    finally:
+        conn.close()
+        
     return PatentSearchResponse(
         run=state.store.get_run_info(),
         data=PatentSearchData(results=results, source_file="patents.sqlite")
     )
 
 @app.get("/api/patents/{record_id}", response_model=PatentDetailResponse)
-async def get_patent(record_id: str):
-    df = state.store.get_csv("patent_master_rebuilt_from_source.csv")
-    row = df[df['record_id'] == record_id]
-    if row.empty:
-        raise NoData(f"Không tìm thấy hồ sơ {record_id}")
+def get_patent(record_id: str):
+    conn = state.store.get_sqlite_conn()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM patents WHERE record_id = ?", (record_id,))
+        row = cursor.fetchone()
+        if not row:
+            raise NoData(f"Record {record_id} not found")
+        record_dict = dict(row)
+    finally:
+        conn.close()
     
     return PatentDetailResponse(
         run=state.store.get_run_info(),
-        data=PatentDetailData(record=row.iloc[0].to_dict(), source_file="patent_master_rebuilt_from_source.csv")
+        data=PatentDetailData(record=record_dict, source_file="patents.sqlite")
     )
 
 @app.get("/api/models/setup", response_model=ModelsSetupResponse)
-async def get_models_setup():
+def get_models_setup():
+    import math
+    import config
+    def clean_floats(obj):
+        if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+            return None
+        if isinstance(obj, dict):
+            return {k: clean_floats(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [clean_floats(v) for v in obj]
+        return obj
+
     store = state.store
     metrics = store.get_json("classifier_locked_test_metrics.json")
-    coder = store.get_json("coder_metrics.json")
+    coder = clean_floats(store.get_json("coder_metrics.json"))
     cb_df = store.get_csv("original_codebook.csv")
     
     split_sizes = {
@@ -355,11 +450,22 @@ async def get_models_setup():
         "test_from_2024": int(metrics.get("n_test_from_2024", 0))
     }
     
+    cb_records = cb_df.to_dict(orient="records")
+    fallback_map = {
+        "R0": {"label_meaning": "Insufficient evidence of AI-Commerce relevance", "warning": "Does not mean the patent uses no AI in any context"},
+        "R1": {"label_meaning": "Shows related signs but lacks functional evidence", "warning": "High confusion rate group; requires text review"},
+        "R2": {"label_meaning": "AI is directly applied in e-commerce", "warning": "Must prove AI mechanism is tied to business operations"},
+        "R9": {"label_meaning": "Undetermined due to missing information", "warning": "Do not force a 3-class model to return R9 if not trained on it"}
+    }
+    english_map = getattr(config, "ENGLISH_CODEBOOK_MAP", fallback_map)
+    for r in cb_records:
+        r["english_definition"] = english_map.get(r.get("MÃ"), {})
+
     return ModelsSetupResponse(
         run=store.get_run_info(),
         data=ModelsSetupData(
             split_sizes=split_sizes,
-            codebook=cb_df.to_dict(orient="records"),
+            codebook=cb_records,
             coder_metrics=coder,
             label_status=coder.get("label_status", "UNKNOWN"),
             source_files=["classifier_locked_test_metrics.json", "coder_metrics.json", "original_codebook.csv"]
@@ -367,7 +473,7 @@ async def get_models_setup():
     )
 
 @app.get("/api/models/leaderboard", response_model=ModelsLeaderboardResponse)
-async def get_models_leaderboard():
+def get_models_leaderboard():
     df = state.store.get_csv("round1_5_classifier_models.csv")
     return ModelsLeaderboardResponse(
         run=state.store.get_run_info(),
@@ -378,7 +484,7 @@ async def get_models_leaderboard():
     )
 
 @app.get("/api/models/tuning", response_model=ModelsTuningResponse)
-async def get_models_tuning():
+def get_models_tuning():
     store = state.store
     r2_df = store.get_csv("round2_5_hyperparameter_configs.csv")
     test_metrics = store.get_json("classifier_locked_test_metrics.json")
@@ -435,28 +541,20 @@ async def get_models_tuning():
     )
 
 @app.post("/api/classify", response_model=ClassifyResponse)
-async def classify_patent(req: ClassifyRequest):
+def classify_patent(req: ClassifyRequest):
     start_time = time.time()
     
     text = f"{req.title or ''} {req.abstract or ''}".strip()
-    if not text:
-        raise ValueError("Phải cung cấp ít nhất title hoặc abstract.")
-    if len(text) > 20000:
-        raise ValueError("Văn bản vượt quá 20.000 ký tự.")
-        
+    
     # Loại bỏ control characters
     text = re.sub(r'[\x00-\x1f\x7f-\x9f]', '', text)
     
     if not text:
-        return JSONResponse(
-            status_code=400,
-            content=ErrorEnvelope(error=ErrorDetail(code="BAD_INPUT", message="Phải cung cấp ít nhất title hoặc abstract.")).model_dump()
-        )
+        raise ValueError("Must provide at least title or abstract.")
     if len(text) > 20000:
-        return JSONResponse(
-            status_code=400,
-            content=ErrorEnvelope(error=ErrorDetail(code="BAD_INPUT", message="Văn bản vượt quá 20.000 ký tự.")).model_dump()
-        )
+        raise ValueError("Text exceeds 20,000 characters.")
+        
+    text = text[:3200]
 
     if state.classifier is None:
         try:
@@ -464,7 +562,7 @@ async def classify_patent(req: ClassifyRequest):
             state.classifier = state.store.get_joblib("selected_classifier.joblib")
         except Exception as e:
             logger.error(f"Không thể nạp selected_classifier từ {state.store.run_path}: {e}")
-            raise NoData(f"Mô hình phân loại selected_classifier.joblib chưa sẵn sàng trong {state.store.run_path}")
+            raise NoData(f"Classification model selected_classifier.joblib is not ready in {state.store.run_path}")
 
     pipeline = state.classifier
     pred = str(pipeline.predict([text])[0])
@@ -505,7 +603,7 @@ async def classify_patent(req: ClassifyRequest):
         
     warnings = []
     if pred == "R1":
-        warnings.append("R1 là nhãn có độ tin cậy thấp nhất (thường nhầm lẫn với R0 hoặc R2). Cần con người kiểm chứng.")
+        warnings.append("R1 is the least reliable label (often confused with R0 or R2). Human verification required.")
         
     cb = state.store.get_csv("original_codebook.csv")
     cb_row = cb[cb['MÃ'] == pred]
@@ -528,13 +626,16 @@ async def classify_patent(req: ClassifyRequest):
     )
 
 @app.post("/api/classify/flag", response_model=ClassifyFlagResponse)
-async def flag_classification(req: ClassifyFlagRequest):
+def flag_classification(req: ClassifyFlagRequest):
+    if len(req.text) > 20000 or len(req.note) > 20000:
+        raise ValueError("Text or note exceeds 20,000 characters limit.")
+    
     flag_path = DATA_DIR / "review_flags.jsonl"
     flag_data = {
-        "text": req.text,
+        "text": req.text[:20000],
         "label": req.label,
-        "note": req.note,
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "note": req.note[:20000],
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
     
     with open(flag_path, "a", encoding="utf-8") as f:
@@ -542,33 +643,91 @@ async def flag_classification(req: ClassifyFlagRequest):
         
     return ClassifyFlagResponse(
         run=state.store.get_run_info(),
-        data=ClassifyFlagResultData(status="Success - Saved to review_flags.jsonl")
+        data=ClassifyFlagResultData(status="Success - Flag saved for review")
     )
 
 @app.get("/api/forecast", response_model=ForecastResponse)
-async def get_forecast(scope: str = "ALL_MASTER", mode: str = "historical", domain: str = None, year: str = None):
+def get_forecast(scope: str = "ALL_MASTER", mode: str = "historical", domain: str = None, year: str = None, period: str = "FY"):
     store = state.store
+    try:
+        metrics_df = store.get_csv("forecast_locked_2024_2026_metrics.csv")
+    except NoData:
+        metrics_df = pd.DataFrame()
+
     if mode == "historical":
         df = store.get_csv("annual_domain_counts_by_ml_label.csv")
-        df = df[df['scope'] == scope]
+        df = df[(df['scope'] == scope) & (df['period'] == period)]
+        if df.empty:
+            raise NoData(f"No data found for scope={scope}, period={period}")
         if domain:
             df = df[df['domain'] == domain]
             
         return ForecastResponse(
             run=store.get_run_info(),
-            data=ForecastHistoricalData(series=df.to_dict(orient="records"), source_file="annual_domain_counts_by_ml_label.csv")
+            data={
+                "series": df.to_dict(orient="records"),
+                "source_file": "annual_domain_counts_by_ml_label.csv"
+            }
         )
     elif mode == "backtest":
+        if not year:
+            raise ValueError("Missing year parameter for backtest mode.")
+            
+        m_mask = (metrics_df['scope'] == scope) & (metrics_df['period'] == period) & (metrics_df['test_year'] == str(year))
+        m_row = metrics_df[m_mask]
+        if m_row.empty:
+            raise NoData(f"No metrics combination found for scope={scope}, period={period}, year={year}")
+            
         df = store.get_csv("forecast_locked_domain_errors.csv")
-        df = df[df['scope'] == scope]
-        if year:
-            df = df[df['test_year'] == str(year)]
+        df_group = df[(df['scope'] == scope) & (df['period'] == period) & (df['test_year'] == str(year))].copy()
+        
+        if df_group.empty:
+            raise NoData(f"No error data found for scope={scope}, period={period}, year={year}")
+            
+        df_group['actual_num'] = pd.to_numeric(df_group['actual'], errors='coerce')
+        df_group['prediction_num'] = pd.to_numeric(df_group['prediction'], errors='coerce')
+        df_group['abs_error_num'] = pd.to_numeric(df_group['abs_error'], errors='coerce')
+        
+        n = len(df_group)
+        sse = float(((df_group['actual_num'] - df_group['prediction_num'])**2).sum())
+        sst = float(((df_group['actual_num'] - df_group['actual_num'].mean())**2).sum())
+        r2 = float(1 - (sse / sst)) if sst != 0 else 0.0
+        mae_val = df_group['abs_error_num'].mean()
+        mae = float(mae_val) if pd.notna(mae_val) else 0.0
+        rmse = float((sse / n)**0.5) if n > 0 else 0.0
+        
+        m_r2 = float(m_row['R2'].iloc[0])
+        m_mae = float(m_row['MAE'].iloc[0])
+        m_rmse = float(m_row['RMSE'].iloc[0])
+        n_domains = int(m_row['n_domains'].iloc[0])
+        locked_model = str(m_row['locked_model'].iloc[0])
+        
+        warning_msg = None
+        if abs(r2 - m_r2) > 1e-6 or abs(mae - m_mae) > 1e-6 or abs(rmse - m_rmse) > 1e-6:
+            warning_msg = {"message": "Recomputed metrics differ from file.", "recomputed": {"R2": r2, "MAE": mae, "RMSE": rmse}}
+            
         if domain:
-            df = df[df['domain'] == domain]
+            df_group = df_group[df_group['domain'] == domain]
+            
+        explanation = ""
+        if m_r2 < 0:
+            explanation = f"A negative R² ({m_r2:.4f}) reflects SSE ({sse:.2f}) > SST ({sst:.2f}) on the same test set ({n_domains} domains); it is insufficient to prove temporal drift. This indicates the forecast performs worse than the baseline. Please review domain-level errors and the completeness of the 2026 data."
             
         return ForecastResponse(
             run=store.get_run_info(),
-            data=ForecastBacktestData(domains=df.to_dict(orient="records"), source_file="forecast_locked_domain_errors.csv")
+            data={
+                "domains": df_group.to_dict(orient="records"),
+                "metrics": {
+                    "R2": m_r2,
+                    "MAE": m_mae,
+                    "RMSE": m_rmse,
+                    "n_domains": n_domains,
+                    "locked_model": locked_model
+                },
+                "explanation": explanation,
+                "warning": warning_msg,
+                "source_file": "forecast_locked_domain_errors.csv"
+            }
         )
     elif mode == "future":
         df = store.get_csv("forecast_scenarios_2026_2030.csv")
@@ -593,15 +752,15 @@ async def get_forecast(scope: str = "ALL_MASTER", mode: str = "historical", doma
             data=ForecastFutureData(
                 scenarios=scenarios,
                 method=method,
-                notice="Kịch bản Low/Base/High mang tính chất minh họa (illustrative scenario multiplier), KHÔNG phải là khoảng tin cậy thống kê (confidence intervals).",
+                notice="Low/Base/High scenarios are illustrative multipliers, NOT statistical confidence intervals.",
                 source_file="forecast_scenarios_2026_2030.csv"
             )
         )
     else:
-        raise ValueError("Mode forecast không hợp lệ.")
+        raise ValueError("Invalid forecast mode.")
 
 @app.get("/api/forecast/table", response_model=ForecastTableResponse)
-async def get_forecast_table(scope: str = "ALL_MASTER", years: str = "2027,2028,2029,2030"):
+def get_forecast_table(scope: str = "ALL_MASTER", years: str = "2027,2028,2029,2030"):
     df = state.store.get_csv("forecast_scenarios_2026_2030.csv")
     df = df[df['scope'] == scope]
     
@@ -614,9 +773,11 @@ async def get_forecast_table(scope: str = "ALL_MASTER", years: str = "2027,2028,
     )
 
 @app.get("/api/forecast/metrics", response_model=ForecastMetricsResponse)
-async def get_forecast_metrics(scope: str = "ALL_MASTER", period: str = "FY"):
+def get_forecast_metrics(scope: str = "ALL_MASTER", period: str = None):
     df = state.store.get_csv("forecast_locked_2024_2026_metrics.csv")
-    df = df[(df['scope'] == scope) & (df['period'] == period)]
+    df = df[df['scope'] == scope]
+    if period:
+        df = df[df['period'] == period]
     
     return ForecastMetricsResponse(
         run=state.store.get_run_info(),
@@ -624,18 +785,25 @@ async def get_forecast_metrics(scope: str = "ALL_MASTER", period: str = "FY"):
     )
 
 @app.get("/api/forecast/download")
-async def download_forecast(scope: str = "ALL_MASTER", mode: str = "historical"):
+def download_forecast(scope: str = "ALL_MASTER", mode: str = "historical", period: str = "FY", year: str = None):
     store = state.store
     if mode == "historical":
         df = store.get_csv("annual_domain_counts_by_ml_label.csv")
+        df = df[(df['scope'] == scope) & (df['period'] == period)]
         fname = "historical_counts.csv"
+    elif mode == "backtest":
+        df = store.get_csv("forecast_locked_domain_errors.csv")
+        df = df[(df['scope'] == scope) & (df['period'] == period)]
+        if year:
+            df = df[df['test_year'] == str(year)]
+        fname = "backtest_errors.csv"
     elif mode == "future":
         df = store.get_csv("forecast_scenarios_2026_2030.csv")
+        df = df[df['scope'] == scope]
         fname = "future_scenarios.csv"
     else:
-        raise ValueError("Mode download không hỗ trợ.")
+        raise ValueError("Download mode not supported.")
         
-    df = df[df['scope'] == scope]
     stream = io.StringIO()
     df.to_csv(stream, index=False)
     
@@ -645,12 +813,13 @@ async def download_forecast(scope: str = "ALL_MASTER", mode: str = "historical")
 
 @app.post("/api/upload/preview", response_model=UploadPreviewResponse)
 async def upload_preview(file: UploadFile = File(...)):
-    if not file.filename.endswith(".csv"):
-        raise ValueError("Chỉ hỗ trợ file định dạng CSV.")
+    filename = file.filename or ""
+    if not filename.lower().endswith(".csv"):
+        raise ValueError("Only CSV file format is supported.")
         
     content = await file.read()
     if len(content) > MAX_UPLOAD_MB * 1024 * 1024:
-        raise ValueError(f"File vượt quá dung lượng cho phép ({MAX_UPLOAD_MB}MB).")
+        raise ValueError(f"File exceeds allowed capacity ({MAX_UPLOAD_MB}MB).")
         
     try:
         text = content.decode("utf-8-sig")
@@ -658,22 +827,40 @@ async def upload_preview(file: UploadFile = File(...)):
         try:
             text = content.decode("utf-8")
         except UnicodeDecodeError:
-            raise ValueError("File phải được mã hóa chuẩn UTF-8.")
+            raise ValueError("File must be UTF-8 encoded.")
             
-    df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+    try:
+        df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+    except pd.errors.EmptyDataError:
+        raise ValueError("CSV file is empty.")
+    except pd.errors.ParserError:
+        raise ValueError("CSV file structure error. Please check the format.")
+        
     cols = [c.lower() for c in df.columns]
     
     if "title" not in cols and "abstract" not in cols:
-        raise ValueError("File CSV bắt buộc phải chứa cột 'title' hoặc 'abstract'.")
+        raise ValueError("CSV file must contain a 'title' or 'abstract' column.")
         
     warnings = []
     if "record_id" in df.columns:
         dups = df['record_id'].duplicated().sum()
         if dups > 0:
-            warnings.append(f"Cảnh báo: Phát hiện {dups} dòng trùng lặp mã record_id.")
+            warnings.append(f"Warning: Detected {dups} duplicate record_id rows.")
+            
+    run_info = RunInfo(
+        run_id="uploaded-file",
+        dataset_id="Your file (not part of the research dataset)",
+        data_version="N/A",
+        model_version="N/A",
+        evaluated_period="N/A",
+        sample_size=0,
+        is_demo=False,
+        label_status="N/A",
+        generated_at=datetime.now(timezone.utc).isoformat()
+    )
             
     return UploadPreviewResponse(
-        run=state.store.get_run_info(),
+        run=run_info,
         data=UploadPreviewData(
             column_mapping={c: c for c in df.columns},
             preview=df.head(5).to_dict(orient="records"),
@@ -683,15 +870,36 @@ async def upload_preview(file: UploadFile = File(...)):
 
 @app.post("/api/upload/analyze", response_model=UploadAnalyzeResponse)
 async def upload_analyze(file: UploadFile = File(...)):
+    filename = file.filename or ""
+    if not filename.lower().endswith(".csv"):
+        raise ValueError("Only CSV file format is supported.")
+        
     content = await file.read()
-    text = content.decode("utf-8-sig")
-    df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+    if len(content) > MAX_UPLOAD_MB * 1024 * 1024:
+        raise ValueError(f"File exceeds allowed capacity ({MAX_UPLOAD_MB}MB).")
+        
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError("File must be UTF-8 encoded.")
+
+    try:
+        df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+    except pd.errors.EmptyDataError:
+        raise ValueError("CSV file is empty.")
+    except pd.errors.ParserError:
+        raise ValueError("CSV file structure error. Please check the format.")
     
     # Xử lý format ngày tháng dạng serial của Excel chỉ ở endpoint này
     if "publication_date" in df.columns:
         def fix_date(d):
             if pd.notna(d) and str(d).isdigit():
-                return (pd.to_datetime('1899-12-30') + pd.to_timedelta(int(d), 'D')).strftime('%Y-%m-%d')
+                val = int(d)
+                if 20000 <= val <= 60000:
+                    return (pd.to_datetime('1899-12-30') + pd.to_timedelta(val, 'D')).strftime('%Y-%m-%d')
             return d
         df['publication_date'] = df['publication_date'].apply(fix_date)
         
@@ -712,23 +920,34 @@ async def upload_analyze(file: UploadFile = File(...)):
         "missing_values_after_cleaning": int(row_count - valid_mask.sum())
     }
     
+    run_info = RunInfo(
+        run_id="uploaded-file",
+        dataset_id="Your file (not part of the research dataset)",
+        data_version="N/A",
+        model_version="N/A",
+        evaluated_period="N/A",
+        sample_size=0,
+        is_demo=False,
+        label_status="N/A",
+        generated_at=datetime.now(timezone.utc).isoformat()
+    )
+    
     return UploadAnalyzeResponse(
-        run=state.store.get_run_info(),
+        run=run_info,
         data=UploadAnalyzeData(
             kpis=kpis,
-            topics=[{"id": 1, "name": "Isolated EDA Analysis", "keywords": ["upload", "isolated", "preview"], "weight": 1.0}],
+            topics=[],
             sample_records=df.head(5).to_dict(orient="records"),
-            summary="Đã phân tích EDA độc lập thành công. Dữ liệu này KHÔNG được lưu đè vào thư mục run gốc."
+            summary="Independent EDA completed successfully. This data is NOT merged into the original run folder."
         )
     )
 
 @app.get("/api/atlas/countries", response_model=AtlasCountriesResponse)
-async def get_atlas_countries(period: str = None, label: str = None, technology: str = None):
+def get_atlas_countries(period: str = None, label: str = None, technology: str = None):
     try:
-        df = state.store.get_csv("agg_country_year_tech_label.csv")
+        df = state.store.get_csv("agg_country_year_tech_label.csv", copy=True)
     except NoData:
-        # Nếu chưa build artifact, fallback tạm tính từ master
-        df = state.store.get_csv("full_patent_ml_predictions.csv")
+        df = state.store.get_csv("full_patent_ml_predictions.csv", copy=True)
         df['technologies'] = "ALL"
         df['n'] = 1
         
@@ -744,30 +963,43 @@ async def get_atlas_countries(period: str = None, label: str = None, technology:
     df['n'] = pd.to_numeric(df['n'], errors='coerce').fillna(0)
     agg = df.groupby('country')['n'].sum().reset_index()
     
+    years_df = df[df['n'] > 0].groupby('country')['publication_year'].nunique().reset_index(name='years_observed')
+    agg = pd.merge(agg, years_df, on='country', how='left')
+    agg['years_observed'] = agg['years_observed'].fillna(0).astype(int)
+    
+    from config import OFFICE_CODES
     pts = []
     unmapped_count = 0
     unmapped_offices = {}
     total_units = int(agg['n'].sum())
         
     for _, row in agg.iterrows():
-        c = str(row['country'])
+        c = str(row['country']).strip()
+        if not c:
+            c = "Unknown"
         count = int(row['n'])
-        if c in ["WO", "EP", "EA", "AP"]:
+        years_obs = int(row['years_observed'])
+        
+        is_valid_iso2 = len(c) == 2 and c.isalpha() and c not in OFFICE_CODES
+        
+        if not is_valid_iso2 or c == "Unknown":
             unmapped_count += count
-            unmapped_offices[c] = count
+            if c not in unmapped_offices:
+                unmapped_offices[c] = 0
+            unmapped_offices[c] += count
         else:
             pts.append(AtlasCountryItem(
                 country=c, 
                 count=count,
                 share_of_total=float(count / total_units) if total_units > 0 else 0.0,
-                years_observed=1,
-                has_data=True
+                years_observed=years_obs,
+                has_data=(count > 0)
             ))
             
     return AtlasCountriesResponse(
         run=state.store.get_run_info(),
         data=AtlasCountriesData(
-            definition="Publication jurisdiction (nơi công bố), not inventor nationality. Covers collected dataset only.",
+            definition="Publication jurisdiction, not inventor nationality. Covers collected dataset only.",
             total_collected_units=total_units,
             countries=pts,
             unmapped=AtlasUnmappedData(count=unmapped_count, offices=unmapped_offices),
@@ -776,107 +1008,31 @@ async def get_atlas_countries(period: str = None, label: str = None, technology:
     )
 
 @app.get("/api/atlas/country/{iso2}", response_model=AtlasCountryProfileResponse)
-async def get_atlas_country_profile(iso2: str):
-    iso2 = iso2.upper()
-    store = state.store
-    df = store.get_csv("agg_country_year_tech_label.csv")
-    c_df = df[df['country'] == iso2].copy()
-    c_df['n'] = pd.to_numeric(c_df['n'], errors='coerce').fillna(0)
-    
-    all_tech = c_df[c_df['technologies'] == 'ALL']
-    total_units = int(all_tech['n'].sum())
-    
-    global_all = df[df['technologies'] == 'ALL'].copy()
-    global_all['n'] = pd.to_numeric(global_all['n'], errors='coerce').fillna(0)
-    global_total = int(global_all['n'].sum())
-    share = float(total_units / global_total) if global_total > 0 else 0.0
-    
-    history = all_tech.groupby('publication_year')['n'].sum().reset_index().to_dict(orient="records")
-    
-    tech_df = c_df[c_df['technologies'] != 'ALL'].groupby('technologies')['n'].sum().reset_index()
-    tech_mix = []
-    for _, row in tech_df.iterrows():
-        tech_mix.append(TechMixItem(
-            technology=str(row['technologies']),
-            count=int(row['n']),
-            share=float(row['n'] / total_units) if total_units > 0 else 0.0
-        ))
-    tech_mix = sorted(tech_mix, key=lambda x: x.count, reverse=True)
-    
-    roadmap_items = []
-    if total_units >= MIN_UNITS_FOR_COUNTRY_ROADMAP:
-        r2_df = c_df[(c_df['predicted_R_label'] == 'R2') & (c_df['technologies'] != 'ALL')]
-        r2_tech_year = r2_df.groupby(['technologies', 'publication_year'])['n'].sum().reset_index()
-        metrics = []
-        for t in r2_tech_year['technologies'].unique():
-            t_df = r2_tech_year[r2_tech_year['technologies'] == t]
-            v25 = int(t_df[t_df['publication_year'] == '2025']['n'].sum()) if '2025' in t_df['publication_year'].values else 0
-            v22 = int(t_df[t_df['publication_year'] == '2022']['n'].sum()) if '2022' in t_df['publication_year'].values else 0
-            ratio = float(v25 / v22) if v22 > 0 else float(v25)
-            metrics.append({'technology': t, 'vol_25': v25, 'ratio': ratio})
-            
-        if metrics:
-            m_df = pd.DataFrame(metrics)
-            m_df['pct_25'] = m_df['vol_25'].rank(pct=True)
-            m_df['pct_ratio'] = m_df['ratio'].rank(pct=True)
-            m_df['score'] = 0.6 * m_df['pct_25'] + 0.4 * m_df['pct_ratio']
-            m_df = m_df.sort_values('score', ascending=False)
-            
-            for idx, row in m_df.iterrows():
-                rank = len(roadmap_items)
-                phase = "2027 validate" if rank < 3 else ("2028 pilot" if rank < 6 else "2029-2030 monitor")
-                roadmap_items.append(CountryRoadmapItem(
-                    technology=row['technology'], priority_score=round(row['score'], 4),
-                    patents_2025=int(row['vol_25']), ratio_2025_to_2022=round(row['ratio'], 4),
-                    roadmap_phase=phase, source="Local"
-                ))
-        c_avail = True
-    else:
-        try:
-            g_df = store.get_csv("technology_roadmap_2027_2030.csv")
-            for _, row in g_df.iterrows():
-                roadmap_items.append(CountryRoadmapItem(**row.to_dict()))
-        except NoData:
-            pass
-        c_avail = False
-        
-    reps = []
+def get_atlas_country_profile(iso2: str):
+    from store import build_country_profile
     try:
-        conn = store.get_sqlite_conn()
-        c = conn.cursor()
-        c.execute("SELECT * FROM patents WHERE country = ? AND predicted_R_label = 'R2' LIMIT 3", (iso2,))
-        for r in c.fetchall():
-            reps.append(PatentRef(**dict(r)))
-        conn.close()
-    except:
-        pass
+        profile_data = build_country_profile(state.store, iso2)
+    except NoData as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Lỗi khi xử lý quốc gia {iso2}: {e}", exc_info=True)
+        raise ValueError(f"Data error processing country {iso2}")
         
+    profile_data["source_files"] = ["agg_country_year_tech_label.csv", "patents.sqlite", "patent_unique_units.csv"]
+    
     return AtlasCountryProfileResponse(
-        run=store.get_run_info(),
-        data=AtlasCountryProfileData(
-            iso2=iso2,
-            overview=AtlasCountryOverview(total_units=total_units, share_of_global=share, years_observed=len(history), data_completeness=1.0),
-            yearly_history=history,
-            technology_mix=tech_mix,
-            technology_mix_notice="Các nhóm công nghệ có thể chồng chéo.",
-            top_sources=[],
-            quality_warnings=[],
-            representative_patents=reps,
-            forecast_available=False,
-            forecast_notice="Không thực hiện backtest cấp độ quốc gia.",
-            country_roadmap_available=c_avail,
-            roadmap=roadmap_items,
-            roadmap_notice="Roadmap gợi ý bởi mô hình, không phải chiến lược chính thức của quốc gia.",
-            roadmap_formula="Priority Score = 0.6 * percentile(patents_2025) + 0.4 * percentile(ratio_2025_to_2022)",
-            source_files=["agg_country_year_tech_label.csv", "patents.sqlite"]
-        )
+        run=state.store.get_run_info(),
+        data=AtlasCountryProfileData(**profile_data)
     )
 
 @app.get("/api/atlas/compare", response_model=AtlasCompareResponse)
-async def get_atlas_compare(iso: str = "US,JP,CN"):
+def get_atlas_compare(iso: str = "US,JP,CN"):
     countries = [c.strip().upper() for c in iso.split(",")]
+    if len(countries) > 3:
+        raise ValueError("Supports comparing a maximum of 3 countries.")
+    
     store = state.store
-    df = store.get_csv("agg_country_year_tech_label.csv")
+    df = store.get_csv("agg_country_year_tech_label.csv", copy=True)
     df['n'] = pd.to_numeric(df['n'], errors='coerce').fillna(0)
     
     global_all = df[df['technologies'] == 'ALL']
@@ -887,9 +1043,10 @@ async def get_atlas_compare(iso: str = "US,JP,CN"):
         c_df = df[df['country'] == c]
         all_tech = c_df[c_df['technologies'] == 'ALL']
         total = int(all_tech['n'].sum())
-        history = all_tech.groupby('publication_year')['n'].sum().reset_index().to_dict(orient="records")
         
-        tech_df = c_df[c_df['technologies'] != 'ALL'].groupby('technologies')['n'].sum().reset_index()
+        history = all_tech.groupby('publication_year')['n'].sum().reset_index().to_dict(orient="records") if total > 0 else []
+        
+        tech_df = c_df[c_df['technologies'] != 'ALL'].groupby('technologies')['n'].sum().reset_index() if total > 0 else pd.DataFrame(columns=['technologies', 'n'])
         tech_mix = []
         for _, row in tech_df.iterrows():
             tech_mix.append(TechMixItem(
@@ -898,7 +1055,7 @@ async def get_atlas_compare(iso: str = "US,JP,CN"):
                 share=float(row['n'] / total) if total > 0 else 0.0
             ))
         tech_mix = sorted(tech_mix, key=lambda x: x.count, reverse=True)
-        top_domain = tech_mix[0].technology if tech_mix else "Unknown"
+        top_domain = tech_mix[0].technology if tech_mix else "No data"
         
         comp[c] = AtlasCompareCountryData(
             total_count=total,
@@ -909,12 +1066,19 @@ async def get_atlas_compare(iso: str = "US,JP,CN"):
             top_domain=top_domain
         )
         
+    min_year = str(df['publication_year'].min())
+    max_year = str(df['publication_year'].max())
+    common_period = f"{min_year}-{max_year}"
+    
+    manifest = store.get_json("run_manifest.json")
+    model = manifest.get("classifier_test", {}).get("selected_classifier", "Unknown")
+        
     return AtlasCompareResponse(
         run=store.get_run_info(),
         data=AtlasCompareData(
             definition="Count of canonical units per publication jurisdiction.",
-            common_period="2015-2026",
-            model="SGD Logistic",
+            common_period=common_period,
+            model=model,
             countries=comp,
             source_files=["agg_country_year_tech_label.csv"]
         )

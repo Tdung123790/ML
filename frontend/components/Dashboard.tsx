@@ -1,317 +1,669 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { Upload, Database, FileText, PieChart, Loader2, AlertCircle, BarChart3, Hexagon } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { API_BASE_URL } from '../lib/api';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useApi, apiClient } from '../lib/api';
+import { DataState, ChartFrame } from './ui/Shared';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { Upload, AlertTriangle, FileText, CheckCircle2, Info } from 'lucide-react';
+import { motion } from 'framer-motion';
 
-// --- Types ---
-interface KPI {
-  label: string;
-  value: string | number;
-  icon: React.ReactNode;
-  trend?: string;
+// --- Interfaces for API Responses ---
+interface MetaDataResponse {
+  kpis: {
+    raw_records: number;
+    unique_units: number;
+    completeness: { title_abstract_date_non_empty_share: number; rule: string };
+    coverage: { first_date: string; last_date: string; partial_year: number };
+  };
 }
 
-interface TopicResult {
-  id: number;
-  name: string;
-  keywords: string[];
-  weight: number;
-}
+interface TrendPoint { time: string; count: number; is_partial: boolean }
+interface HeatmapPoint { year: number; month: number; count: number }
+interface SourcePoint { source: string; year: number; count: number }
+interface CountryPoint { country: string; count: number }
 
-interface RecordSample {
-  id: string;
-  title: string;
-  w_score: number;
-  category: string;
-}
-
-interface KpiData {
-  row_count: number;
-  columns: string[];
-  unique_units: number;
-  data_quality: number;
-  missing_values_after_cleaning: number;
+interface TopicResult { topic_id: number; top_terms: string[] }
+interface TopicYearCount { publication_year: string | number; topic_id: number; count: number }
+interface LeaderboardRow { n_topics: string | number; ARI_two_seeds: string | number; topic_diversity: string | number; selection_score: string | number }
+interface TopicsDataResponse {
   topics: TopicResult[];
-  sample_records: RecordSample[];
-  summary: string;
+  selection_score_nmf: number;
+  sample_size: number;
+  year_counts: TopicYearCount[];
+  leaderboard: LeaderboardRow[];
+}
+interface TopicExample { canonical_unit_id: string; publication_year: string; title: string; patent_lookup_url: string }
+
+interface QualityMissingness { field: string; missing_n: number; missing_pct: number | string }
+interface QualityProvenance { source_systems: string; n: number }
+interface QualityDataResponse {
+  audit_passes: boolean;
+  missingness: QualityMissingness[];
+  provenance: QualityProvenance[];
 }
 
-// --- Mock Data ---
-const TOPIC_RESULTS: TopicResult[] = [
-  { id: 1, name: "Market Dynamics", keywords: ["growth", "volatility", "entry", "expansion", "scale"], weight: 0.85 },
-  { id: 2, name: "Consumer Behavior", keywords: ["retention", "satisfaction", "churn", "loyalty"], weight: 0.72 },
-  { id: 3, name: "Operational Efficiency", keywords: ["cost", "waste", "lean", "optimize", "agile"], weight: 0.64 },
-  { id: 4, name: "Digital Transformation", keywords: ["cloud", "automation", "api", "integration"], weight: 0.58 },
-  { id: 5, name: "Risk Management", keywords: ["hedging", "exposure", "credit", "compliance"], weight: 0.49 },
-  { id: 6, name: "Supply Chain Resilience", keywords: ["logistics", "latency", "node", "network", "freight"], weight: 0.42 },
+interface UploadPreviewData {
+  column_mapping: Record<string, string>;
+  preview: Record<string, string | number>[];
+  warnings: string[];
+}
+
+interface UploadAnalyzeData {
+  summary: string;
+  kpis: { row_count: number; data_quality: number; missing_values_after_cleaning: number };
+}
+
+// --- Component Code ---
+const SUB_TABS = [
+  { id: 'overview', label: 'Data Overview' },
+  { id: 'trends', label: 'EDA Trends' },
+  { id: 'topics', label: 'Topic Explorer' },
+  { id: 'quality', label: 'Quality & Provenance' },
+  { id: 'upload', label: 'Upload File' }
 ];
 
-const SAMPLE_RECORDS: RecordSample[] = Array.from({ length: 8 }).map((_, i) => ({
-  id: `REC-${1000 + i}`,
-  title: `Analysis of Strategic Node ${i + 1}`,
-  w_score: (0.95 - i * 0.03),
-  category: i % 2 === 0 ? "Strategic" : "Tactical",
-}));
+function OverviewTab() {
+  const { data, loading, error, retry } = useApi<MetaDataResponse>('/api/meta');
+  
+  return (
+    <DataState loading={loading} error={error} processName="Data Overview" onRetry={retry}>
+      {data && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Raw publication records</h4>
+              <p className="text-4xl font-light text-white mt-3">{data.data.kpis.raw_records.toLocaleString('en-US')}</p>
+              <p className="text-sm text-slate-500 mt-2">Total raw data rows collected before deduplication.</p>
+            </div>
+            
+            <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Unique patent units</h4>
+              <p className="text-4xl font-light text-white mt-3">{data.data.kpis.unique_units.toLocaleString('en-US')}</p>
+              <p className="text-sm text-slate-500 mt-2">Number of unique patent units counted by canonical_unit_id.</p>
+            </div>
+            
+            <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Data completeness</h4>
+              <p className="text-4xl font-light text-white mt-3">
+                {(data.data.kpis.completeness.title_abstract_date_non_empty_share * 100).toFixed(2)}%
+              </p>
+              <p className="text-sm text-slate-500 mt-2">{data.data.kpis.completeness.rule}</p>
+            </div>
+            
+            <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Coverage period</h4>
+              <p className="text-4xl font-light text-white mt-3">
+                {data.data.kpis.coverage.first_date.substring(0,4)} – {data.data.kpis.coverage.last_date.substring(0,4)}
+              </p>
+              {data.data.kpis.coverage.partial_year && (
+                <p className="text-sm text-slate-500 mt-2 flex items-center gap-1">
+                  <AlertTriangle size={14} className="text-amber-400" />
+                  Partial data recorded in year {data.data.kpis.coverage.partial_year}.
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </DataState>
+  );
+}
 
-// --- Sub-Components ---
+function TrendsTab() {
+  const { data: trendRes, loading: l1, error: e1, retry: r1 } = useApi<{ series: TrendPoint[] }>('/api/eda/trend?granularity=year');
+  const { data: heatRes, loading: l2, error: e2, retry: r2 } = useApi<{ heatmap: HeatmapPoint[] }>('/api/eda/heatmap');
+  const { data: srcRes, loading: l3, error: e3, retry: r3 } = useApi<{ sources: SourcePoint[] }>('/api/eda/sources');
+  const { data: ctryRes, loading: l4, error: e4, retry: r4 } = useApi<{ countries: CountryPoint[] }>('/api/eda/countries?top=15');
+  
+  const pivotedSources = useMemo(() => {
 
-const KPICard = ({ label, value, icon, trend }: KPI) => (
-  <div className="bg-slate-900/40 backdrop-blur-xl p-6 rounded-[2rem] border border-white/10 flex flex-col gap-4 group hover:bg-slate-800/60 transition-colors duration-300 relative overflow-hidden">
-    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-    <div className="flex justify-between items-start relative z-10">
-      <div className="p-2.5 bg-white/5 rounded-xl border border-white/10 text-slate-400 group-hover:text-indigo-400 group-hover:border-indigo-500/30 transition-colors duration-300">
-        {icon}
+    if (!srcRes) return { data: [], keys: [] };
+    const map = new Map<number, Record<string, number | string>>();
+    const srcSet = new Set<string>();
+    srcRes.data.sources.forEach((item: SourcePoint) => {
+      if (!map.has(item.year)) map.set(item.year, { year: item.year });
+      const record = map.get(item.year)!;
+      record[item.source] = item.count;
+      srcSet.add(item.source);
+    });
+    return { 
+      data: Array.from(map.values()).sort((a,b) => Number(a.year) - Number(b.year)), 
+      keys: Array.from(srcSet) 
+    };
+  }, [srcRes]);
+
+  const heatData = heatRes?.data?.heatmap || [];
+  const heatYears = Array.from(new Set(heatData.map(d => d.year))).sort((a, b) => a - b);
+  const heatMonths = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const maxHeatVal = Math.max(...heatData.map(d => d.count), 1);
+
+  const isLoading = l1 || l2 || l3 || l4;
+  const firstError = e1 || e2 || e3 || e4;
+  const handleRetry = () => { if (e1) r1(); if (e2) r2(); if (e3) r3(); if (e4) r4(); };
+
+  return (
+    <DataState loading={isLoading} error={firstError} processName="EDA Trends" onRetry={handleRetry}>
+      <div className="space-y-6">
+        <div className="grid lg:grid-cols-2 gap-6">
+          <ChartFrame 
+            title="Patent Trend over Time" 
+            unit="Units"
+            data={trendRes?.data?.series as unknown as Record<string, unknown>[]}
+            columns={[
+              { key: 'time', label: 'Time' },
+              { key: 'count', label: 'Count' }
+            ]}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trendRes?.data?.series || []} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                <XAxis dataKey="time" stroke="#94a3b8" fontSize={12} />
+                <YAxis stroke="#94a3b8" fontSize={12} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }} />
+                <Legend />
+                <Line type="monotone" name="Count" dataKey="count" stroke="#818cf8" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartFrame>
+
+          <ChartFrame 
+            title="Monthly Registration Heatmap" 
+            unit="Count"
+            data={heatData as unknown as Record<string, unknown>[]}
+            columns={[
+              { key: 'year', label: 'Year' },
+              { key: 'month', label: 'Month' },
+              { key: 'count', label: 'Count' }
+            ]}
+          >
+            <div className="flex-1 w-full overflow-x-auto min-h-[300px] flex flex-col justify-center pb-4">
+               <div className="grid gap-1 min-w-[500px]" style={{ gridTemplateColumns: `40px repeat(${heatYears.length}, minmax(30px, 1fr))` }}>
+                  <div className="text-xs text-slate-500 self-end text-center mb-2">Month</div>
+                  {heatYears.map(y => <div key={`hy-${y}`} className="text-center text-xs text-slate-400 mb-2">{y}</div>)}
+                  
+                  {heatMonths.map(m => (
+                     <React.Fragment key={`hm-${m}`}>
+                       <div className="text-center pr-2 text-xs text-slate-400 self-center">{m}</div>
+                       {heatYears.map(y => {
+                          const val = heatData.find(d => d.year === y && d.month === m)?.count || 0;
+                          const intensity = val > 0 ? 0.2 + (val / maxHeatVal) * 0.8 : 0;
+                          return (
+                             <div 
+                               key={`${y}-${m}`} 
+                               className="aspect-square rounded-md border border-white/5 flex items-center justify-center text-[10px] text-white/80 transition-colors" 
+                               style={{ backgroundColor: val > 0 ? `rgba(52, 211, 153, ${intensity})` : 'rgba(30, 41, 59, 0.5)' }} 
+                               title={`${m}/${y}: ${val.toLocaleString('en-US')} records`}
+                             >
+                               {val > 0 ? val : ''}
+                             </div>
+                          )
+                       })}
+                     </React.Fragment>
+                  ))}
+               </div>
+            </div>
+          </ChartFrame>
+
+          <ChartFrame 
+            title="Source Contribution" 
+            unit="Raw publication records"
+            data={pivotedSources.data as unknown as Record<string, unknown>[]}
+            columns={[
+              { key: 'year', label: 'Year' },
+              ...pivotedSources.keys.map(k => ({ key: k, label: k }))
+            ]}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={pivotedSources.data} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                <XAxis dataKey="year" stroke="#94a3b8" fontSize={12} />
+                <YAxis stroke="#94a3b8" fontSize={12} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }} />
+                <Legend />
+                {pivotedSources.keys.map((key, i) => (
+                  <Bar key={key} dataKey={key} stackId="a" fill={`hsl(${(i * 50) % 360}, 70%, 60%)`} />
+                ))}
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartFrame>
+
+          <ChartFrame 
+            title="Top Jurisdictions" 
+            unit="Unique units"
+            data={ctryRes?.data?.countries as unknown as Record<string, unknown>[]}
+            columns={[
+              { key: 'country', label: 'Country' },
+              { key: 'count', label: 'Count' }
+            ]}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={ctryRes?.data?.countries || []} layout="vertical" margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
+                <XAxis type="number" stroke="#94a3b8" fontSize={12} />
+                <YAxis dataKey="country" type="category" stroke="#94a3b8" fontSize={12} width={60} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }} />
+                <Bar dataKey="count" name="Count" fill="#f43f5e" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartFrame>
+        </div>
       </div>
-      {trend && <span className="text-[10px] font-bold text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-md uppercase tracking-widest border border-emerald-400/20">{trend}</span>}
-    </div>
-    <div className="relative z-10">
-      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">{label}</p>
-      <h3 className="text-3xl font-light tracking-tighter text-white mt-1.5">{value}</h3>
-    </div>
-  </div>
+    </DataState>
+  );
+}
+
+const ExplodeWord = ({ word }: { word: string }) => (
+  <motion.span 
+    whileHover={{ y: -3, color: '#818cf8', scale: 1.05 }} 
+    className="inline-block transition-colors px-1 cursor-default text-emerald-300 bg-emerald-500/10 rounded-md border border-emerald-500/20 mr-1.5 mb-1.5"
+  >
+    {word}
+  </motion.span>
 );
 
-// EXPLODING OBJECTS COMPONENT
-const ExplodingTopic = ({ topic }: { topic: TopicResult }) => {
-  const particles = useMemo(() => {
-    return topic.keywords.map((kw, idx) => {
-      const seed = (topic.id * 73) + (idx * 17);
-      const random1 = (seed % 100) / 100;
-      const random2 = ((seed * 13) % 100) / 100;
+function TopicsTab() {
+  const { data: topicsRes, loading, error, retry } = useApi<TopicsDataResponse>('/api/topics');
+  const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
+  const [examples, setExamples] = useState<TopicExample[]>([]);
+  const [loadingExamples, setLoadingExamples] = useState(false);
 
-      const baseAngle = (idx / topic.keywords.length) * Math.PI * 2;
-      const angleOffset = (random1 - 0.5) * 0.6;
-      const finalAngle = baseAngle + angleOffset;
-
-      // Đẩy bán kính ra thêm một chút (70px) để chừa không gian cho Hạt trung tâm
-      const radius = 75 + (random2 * 15); 
-
-      // Mở rộng trục X nhiều hơn để né các tên Cluster dài
-      const x = Math.cos(finalAngle) * radius * 1.45; 
-      const y = Math.sin(finalAngle) * radius * 0.6;
-
-      return {
-        kw,
-        x,
-        y,
-        delay: idx * 0.03 + (random1 * 0.04),
-        stiffness: 150 + (random1 * 100),
-        damping: 10 + (random2 * 5)
-      };
-    });
-  }, [topic]);
-
-  return (
-    <motion.div 
-      className="relative flex items-center justify-center p-6 h-40 bg-slate-800/40 border border-white/5 rounded-[2rem] hover:bg-slate-800/80 hover:border-indigo-500/30 transition-colors cursor-crosshair group overflow-hidden"
-      whileHover="hover"
-      initial="rest"
-    >
-      {/* 1. TRẠNG THÁI TĨNH (Toàn bộ cụm này sẽ tàng hình khi hover) */}
-      <div className="absolute z-10 text-center pointer-events-none transition-opacity duration-300 group-hover:opacity-0">
-        <div className="flex justify-center mb-2 text-indigo-400/50">
-          <Hexagon size={24} />
-        </div>
-        <p className="text-sm font-medium text-white">{topic.name}</p>
-        <p className="text-[10px] text-slate-400 mt-1 line-clamp-1">
-          {topic.keywords.join(', ')}
-        </p>
-      </div>
-
-      {/* 2. TRẠNG THÁI BUNG NỔ (Chỉ hiện khi hover) */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
-        
-        {/* HẠT TRUNG TÂM: Tên Cluster (Màu sáng hơn, chữ to hơn để làm điểm nhấn) */}
-        <motion.div
-          variants={{
-            rest: { scale: 0.5, opacity: 0, filter: "blur(4px)" },
-            hover: { 
-              scale: 1, opacity: 1, filter: "blur(0px)",
-              transition: { type: "spring", stiffness: 220, damping: 15 }
-            }
-          }}
-          className="absolute z-30 bg-indigo-500/40 backdrop-blur-md border border-indigo-400/60 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg shadow-[0_0_20px_rgba(99,102,241,0.6)]"
-        >
-          {topic.name}
-        </motion.div>
-
-        {/* CÁC HẠT TỪ KHÓA VỆ TINH (Bắn ra xung quanh) */}
-        {particles.map(({ kw, x, y, delay, stiffness, damping }) => (
-          <motion.div
-            key={kw}
-            variants={{
-              rest: { x: 0, y: 0, opacity: 0, scale: 0.5, filter: "blur(4px)" },
-              hover: { 
-                x, y, opacity: 1, scale: 1, filter: "blur(0px)",
-                transition: { type: "spring", stiffness, damping, delay }
-              }
-            }}
-            className="absolute z-20 bg-indigo-500/20 backdrop-blur-md border border-indigo-500/30 text-indigo-200 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-md whitespace-nowrap shadow-[0_0_15px_rgba(99,102,241,0.2)]"
-          >
-            {kw}
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
-  );
-};
-
-
-// --- Main Component ---
-
-export default function Dashboard() {
-  const [loading, setLoading] = useState(false);
-  const [kpiData, setKpiData] = useState<KpiData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setLoading(true);
-    setError(null);
-
-    const formData = new FormData();
-    formData.append('file', file);
-
+  const loadExamples = async (id: number) => {
+    if (selectedTopic === id) return;
+    setSelectedTopic(id);
+    setLoadingExamples(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/upload-eda`, {
-        method: 'POST',
-        body: formData,
-      });
-      if (!res.ok) throw new Error('Upload failed');
-      const data = await res.json();
-      setKpiData(data);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Upload failed');
-    } finally {
-      setLoading(false);
+      const res = await apiClient<{ examples: TopicExample[] }>(`/api/topics/${id}/examples?limit=10`);
+      setExamples(res.data.examples);
+    } catch {
+      setExamples([]);
     }
+    setLoadingExamples(false);
   };
 
+  const activeK = topicsRes?.data?.topics?.length || 0;
+  const leaderboard = topicsRes?.data?.leaderboard || [];
+
+  const topicChartData = useMemo(() => {
+    if (!topicsRes || !selectedTopic) return [];
+    const filtered = topicsRes.data.year_counts.filter(d => d.topic_id === selectedTopic);
+    return filtered.sort((a, b) => Number(a.publication_year) - Number(b.publication_year));
+  }, [topicsRes, selectedTopic]);
+
   return (
-    <div className="p-8 space-y-8 relative z-10">
-      
-      {/* Header & Upload */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <h1 className="text-3xl font-light tracking-tighter text-white">Exploratory Data Analysis</h1>
-          <p className="text-slate-400 mt-1 text-sm">Upload and analyze datasets via the clean-pipeline.</p>
-        </div>
-        <div className="relative group">
-          <label 
-            htmlFor="file-upload" 
-            className="cursor-pointer focus-within:ring-2 focus-within:ring-indigo-500 rounded-xl block"
-          >
-            <input
-              type="file"
-              accept=".csv"
-              onChange={handleFileUpload}
-              className="sr-only"
-              id="file-upload"
-              disabled={loading}
-            />
-            <div
-              className={`flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-[background-color,border-color,color,transform] active:scale-[0.97] border relative z-10
-                ${loading 
-                  ? 'bg-slate-800/80 text-slate-500 border-white/5 backdrop-blur-md pointer-events-none' 
-                  : 'bg-white/10 backdrop-blur-md text-white border-white/20 group-hover:bg-white group-hover:text-slate-900 group-hover:border-white shadow-[0_0_20px_rgba(255,255,255,0.1)]'}`}
-            >
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-              {loading ? 'Processing...' : 'Ingest CSV'}
+    <DataState loading={loading} error={error} processName="Topic Explorer" onRetry={retry}>
+      {topicsRes && (
+        <div className="space-y-6">
+          <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10 overflow-x-auto">
+             <h3 className="text-lg font-medium text-white mb-4">Topic Selection Leaderboard</h3>
+             <table className="w-full text-left text-sm text-slate-300">
+               <thead className="text-xs text-slate-400 uppercase border-b border-white/10">
+                 <tr>
+                   <th className="pb-3 px-4">Number of clusters (k)</th>
+                   <th className="pb-3 px-4">Diversity</th>
+                   <th className="pb-3 px-4">ARI (Stability)</th>
+                   <th className="pb-3 px-4">Selection Score</th>
+                   <th className="pb-3 px-4">Status</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {leaderboard.map((row) => {
+                   const k = Number(row.n_topics);
+                   const isSelected = k === activeK;
+                   return (
+                     <tr key={k} className={`border-b border-white/5 ${isSelected ? 'bg-indigo-500/10' : ''}`}>
+                       <td className="py-3 px-4">{k}</td>
+                       <td className="py-3 px-4">{Number(row.topic_diversity).toFixed(3)}</td>
+                       <td className="py-3 px-4">{Number(row.ARI_two_seeds).toFixed(3)}</td>
+                       <td className="py-3 px-4 font-mono font-bold text-indigo-300">{Number(row.selection_score).toFixed(4)}</td>
+                       <td className="py-3 px-4">
+                         {isSelected ? <span className="text-indigo-400 font-bold flex items-center gap-2"><CheckCircle2 size={16}/> Selected</span> : <span className="text-slate-500">Not selected</span>}
+                       </td>
+                     </tr>
+                   );
+                 })}
+               </tbody>
+             </table>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-6">
+            <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+               <h3 className="text-lg font-medium text-white mb-4">Selected Topics (k={activeK})</h3>
+               <div className="space-y-3">
+                 {topicsRes.data.topics.map((t: TopicResult) => (
+                   <button 
+                     key={t.topic_id} 
+                     onClick={() => loadExamples(t.topic_id)}
+                     className={`text-left w-full p-4 rounded-xl border transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 ${selectedTopic === t.topic_id ? 'bg-white/10 border-indigo-500 shadow-md' : 'bg-slate-950 border-white/5 hover:bg-white/5'}`}
+                   >
+                     <p className="text-sm font-bold text-slate-300 mb-2">Topic {t.topic_id}</p>
+                     <div className="flex flex-wrap">
+                       {t.top_terms.map((term: string, idx: number) => <ExplodeWord key={idx} word={term} />)}
+                     </div>
+                   </button>
+                 ))}
+               </div>
             </div>
-          </label>
+
+            <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10 flex flex-col">
+               <h3 className="text-lg font-medium text-white mb-1">Example Patents</h3>
+               <p className="text-xs text-slate-500 mb-4">Sample of n={topicsRes.data.sample_size.toLocaleString('en-US')} records distributed by cluster.</p>
+               
+               <div className="flex-1 overflow-x-auto bg-slate-950 rounded-xl border border-slate-800 p-4">
+                  {!selectedTopic ? (
+                    <div className="h-full flex flex-col items-center justify-center text-slate-500">
+                       <Info size={32} className="mb-2 opacity-50" />
+                       <p className="text-sm">Select a topic on the left to view example records.</p>
+                    </div>
+                  ) : loadingExamples ? (
+                    <div className="h-full flex flex-col items-center justify-center text-slate-500">
+                       <p className="text-sm animate-pulse">Loading records...</p>
+                    </div>
+                  ) : examples.length > 0 ? (
+                    <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
+                      <thead className="text-xs text-slate-400 uppercase border-b border-white/10">
+                        <tr>
+                          <th className="pb-3 px-2">Year</th>
+                          <th className="pb-3 px-2">Record ID</th>
+                          <th className="pb-3 px-2">Title</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {examples.map((ex, i) => (
+                          <tr key={i} className="border-b border-white/5 hover:bg-white/5">
+                            <td className="py-3 px-2">{ex.publication_year}</td>
+                            <td className="py-3 px-2 font-mono text-xs text-indigo-300">
+                               {ex.patent_lookup_url ? (
+                                 <a href={ex.patent_lookup_url} target="_blank" rel="noopener noreferrer" className="hover:underline">{ex.canonical_unit_id}</a>
+                               ) : (
+                                 <span>{ex.canonical_unit_id}</span>
+                               )}
+                            </td>
+                            <td className="py-3 px-2 max-w-[200px] truncate" title={ex.title}>{ex.title}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <p className="text-sm text-slate-500 mt-4 text-center">No example records found for this topic.</p>
+                  )}
+               </div>
+            </div>
+          </div>
+
+          {selectedTopic && topicChartData.length > 0 && (
+            <div className="mt-6">
+              <ChartFrame 
+                title={`Topic ${selectedTopic} Trends over Time`} 
+                unit="Patents"
+                data={topicChartData as unknown as Record<string, unknown>[]}
+                columns={[
+                  { key: 'publication_year', label: 'Year' },
+                  { key: 'count', label: 'Count' }
+                ]}
+              >
+                <p className="text-xs text-slate-500 mb-4 px-2">Based on a sample of n={topicsRes.data.sample_size.toLocaleString('en-US')} assigned records.</p>
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={topicChartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                    <XAxis dataKey="publication_year" stroke="#94a3b8" fontSize={12} />
+                    <YAxis stroke="#94a3b8" fontSize={12} />
+                    <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }} />
+                    <Bar dataKey="count" name="Documents Count" fill="#34d399" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartFrame>
+            </div>
+          )}
         </div>
-      </div>
+      )}
+    </DataState>
+  );
+}
 
-      {/* KPI Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <KPICard 
-          label="Total Records" 
-          value={kpiData?.row_count ?? '--'} 
-          icon={<Database size={20} />} 
-        />
-        <KPICard 
-          label="Unique Units" 
-          value={kpiData?.unique_units ?? '--'} 
-          icon={<PieChart size={20} />} 
-        />
-        <KPICard 
-          label="Data Quality" 
-          value={kpiData ? `${kpiData.data_quality}%` : '--'} 
-          icon={<AlertCircle size={20} />} 
-        />
-        <KPICard 
-          label="Analysis Speed" 
-          value={kpiData ? 'Live Data' : '--'} 
-          icon={<BarChart3 size={20} />} 
-        />
-      </div>
+function QualityTab() {
+  const { data, loading, error, retry } = useApi<QualityDataResponse>('/api/eda/quality');
+  
+  return (
+    <DataState loading={loading} error={error} processName="Quality & Provenance" onRetry={retry}>
+      {data && (
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+            <h3 className="text-lg font-medium text-white mb-4">Data Quality Audit</h3>
+            <div className={`p-4 rounded-xl border flex items-start gap-3 mb-6 ${data.data.audit_passes ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}`}>
+              <CheckCircle2 size={24} className="shrink-0" />
+              <div>
+                 <p className="font-bold">{data.data.audit_passes ? 'Passed Audit' : 'Audit Warning'}</p>
+                 <p className="text-sm opacity-80 mt-1">Data integrity evaluation (data_quality_audit) based on row counts and expected source logic.</p>
+              </div>
+            </div>
+            
+            <h4 className="text-sm font-medium text-slate-400 uppercase tracking-widest mb-3">Missingness Indicators</h4>
+            <table className="w-full text-left text-sm text-slate-300">
+               <thead className="text-xs text-slate-500 border-b border-white/10">
+                 <tr>
+                   <th className="pb-2">Data Field</th>
+                   <th className="pb-2">Null Count</th>
+                   <th className="pb-2">% Ratio</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {data.data.missingness.map((m: QualityMissingness, i: number) => (
+                   <tr key={i} className="border-b border-white/5">
+                     <td className="py-2">{m.field}</td>
+                     <td className="py-2">{m.missing_n}</td>
+                     <td className="py-2">{Number(m.missing_pct).toFixed(2)}%</td>
+                   </tr>
+                 ))}
+               </tbody>
+            </table>
+          </div>
 
-      {/* Main Analysis Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* NMF Results - Exploding Objects */}
-        <div className="lg:col-span-2 bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-white/10 overflow-hidden p-8 flex flex-col relative">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.05),transparent_50%)] pointer-events-none" />
-          
-          <div className="flex justify-between items-center mb-8 relative z-10">
-            <h3 className="text-lg font-medium text-white flex items-center gap-2">
-              <Hexagon size={18} className="text-indigo-400" />
-              {kpiData ? 'Topic Clusters (Live NMF)' : 'Topic Clusters (NMF) (Demo)'}
-            </h3>
-            {/* Chỉ hiện nhãn Coherence Demo khi chưa upload file */}
-            {!kpiData && (
-              <span className="text-[9px] font-bold text-indigo-400/80 uppercase tracking-[0.2em] bg-indigo-500/10 px-3 py-1.5 rounded-lg border border-indigo-500/20">
-                Coherence: 0.68 (Demo)
-              </span>
-            )}
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 relative z-10">
-             {(kpiData?.topics?.length ? kpiData.topics : TOPIC_RESULTS).map((topic) => (
-                <ExplodingTopic key={topic.id} topic={topic} />
-             ))}
-          </div>
-        </div>
-
-        {/* W-Score Table */}
-        <div className="bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-white/10 flex flex-col overflow-hidden relative">
-          <div className="px-8 py-6 border-b border-white/10 relative z-10">
-            <h3 className="text-lg font-medium text-white flex items-center gap-2">
-              <FileText size={18} className="text-emerald-400" />
-              {kpiData ? 'Top Signatures (W-Score)' : 'Top Signatures (Demo)'}
-            </h3>
-          </div>
-          <div className="flex-1 overflow-y-auto p-4 relative z-10">
-            <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 bg-slate-900/80 backdrop-blur-xl z-20">
-                <tr>
-                  <th className="px-4 py-3 text-[9px] font-bold text-slate-500 uppercase tracking-[0.2em] border-b border-white/5">Record</th>
-                  <th className="px-4 py-3 text-[9px] font-bold text-slate-500 uppercase tracking-[0.2em] text-right border-b border-white/5">W-Score</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {(kpiData?.sample_records?.length ? kpiData.sample_records : SAMPLE_RECORDS).map((rec) => (
-                  <tr key={rec.id} className="group hover:bg-white/5 transition-colors duration-200 cursor-default">
-                    <td className="px-4 py-3">
-                      <p className="text-xs font-medium text-slate-300 line-clamp-1 group-hover:text-white transition-colors">{rec.title}</p>
-                      <p className="text-[10px] text-slate-500 mt-1 font-mono">{rec.id}</p>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                       {/* Đã thêm group-hover cho bóng đổ (glow), viền sáng hơn, và nền đậm hơn */}
-                       <span className="font-mono text-[11px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1.5 rounded-md border border-emerald-400/20 shadow-[0_0_10px_rgba(52,211,153,0.05)] group-hover:bg-emerald-400/20 group-hover:border-emerald-400/50 group-hover:text-emerald-300 group-hover:shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-all duration-300">
-                         {rec.w_score.toFixed(4)}
-                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+          <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10">
+             <h3 className="text-lg font-medium text-white mb-4">Data Provenance</h3>
+             <p className="text-sm text-slate-400 mb-4">Canonical Unit ID is generated to deduplicate records belonging to the same patent (WIPO, USPTO, BigQuery).</p>
+             <table className="w-full text-left text-sm text-slate-300">
+               <thead className="text-xs text-slate-500 border-b border-white/10">
+                 <tr>
+                   <th className="pb-2">Source System</th>
+                   <th className="pb-2">Number of Records</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {data.data.provenance.map((p: QualityProvenance, i: number) => (
+                   <tr key={i} className="border-b border-white/5">
+                     <td className="py-2">{p.source_systems}</td>
+                     <td className="py-2">{p.n.toLocaleString('en-US')}</td>
+                   </tr>
+                 ))}
+               </tbody>
             </table>
           </div>
         </div>
+      )}
+    </DataState>
+  );
+}
+
+function UploadTab() {
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<UploadPreviewData | null>(null);
+  const [analyze, setAnalyze] = useState<UploadAnalyzeData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handlePreview = async () => {
+    if (!file) return;
+    setLoading(true); setError(''); setPreview(null); setAnalyze(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await apiClient<UploadPreviewData>('/api/upload/preview', { method: 'POST', body: fd });
+      setPreview(res.data);
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      setError(err.message || 'File upload error');
+    }
+    setLoading(false);
+  };
+
+  const handleAnalyze = async () => {
+    if (!file) return;
+    setLoading(true); setError(''); setAnalyze(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await apiClient<UploadAnalyzeData>('/api/upload/analyze', { method: 'POST', body: fd });
+      setAnalyze(res.data);
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      setError(err.message || 'Analysis error');
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="space-y-6">
+       <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10 flex flex-col md:flex-row items-center gap-4">
+         <div className="flex-1 w-full relative">
+           <input type="file" id="upload-csv" accept=".csv" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+           <label htmlFor="upload-csv" className="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-700 border-dashed rounded-xl cursor-pointer hover:bg-slate-800/50 transition-colors focus-within:ring-2 focus-within:ring-indigo-500 focus-within:border-indigo-500">
+             <div className="flex flex-col items-center justify-center pt-5 pb-6">
+               <Upload className="w-8 h-8 mb-3 text-slate-500" />
+               <p className="mb-2 text-sm text-slate-400">
+                 <span className="font-semibold text-white">Click to upload</span> or drag and drop file
+               </p>
+               <p className="text-xs text-slate-500">CSV files only (Max 20MB)</p>
+             </div>
+           </label>
+         </div>
+         <div className="flex flex-col gap-3 shrink-0 w-full md:w-auto">
+           {file && <div className="text-sm font-bold text-emerald-400 truncate max-w-[200px]"><FileText size={16} className="inline mr-1 mb-0.5"/> {file.name}</div>}
+           <button onClick={handlePreview} disabled={!file || loading} className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold uppercase tracking-widest rounded-xl disabled:opacity-50 transition-colors">
+             {loading && !preview && !analyze ? 'Processing...' : 'Preview'}
+           </button>
+           <button onClick={handleAnalyze} disabled={!preview || loading} className="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white border border-white/10 text-xs font-bold uppercase tracking-widest rounded-xl disabled:opacity-50 transition-colors">
+             {loading && preview && !analyze ? 'Analyzing...' : 'EDA Analysis'}
+           </button>
+         </div>
+       </div>
+
+       {error && (
+         <div className="bg-rose-500/10 border border-rose-500/20 px-6 py-4 rounded-xl text-sm text-rose-400 font-bold flex items-center gap-3">
+           <AlertTriangle size={20} /> {error}
+         </div>
+       )}
+
+       {preview && !analyze && (
+         <div className="bg-slate-900/40 p-6 rounded-2xl border border-white/10 overflow-x-auto">
+           <h3 className="text-lg font-medium text-white mb-4">Preview & Column Mapping</h3>
+           {preview.warnings && preview.warnings.length > 0 && (
+             <div className="mb-4 space-y-2">
+               {preview.warnings.map((w: string, i: number) => (
+                 <p key={i} className="text-xs text-amber-400 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">{w}</p>
+               ))}
+             </div>
+           )}
+           <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
+             <thead className="text-xs text-slate-400 uppercase border-b border-white/10">
+               <tr>
+                 {Object.keys(preview.column_mapping).map(k => <th key={k} className="pb-3 px-3">{k}</th>)}
+               </tr>
+             </thead>
+             <tbody>
+               {preview.preview.map((row: Record<string, string | number>, i: number) => (
+                 <tr key={i} className="border-b border-white/5 hover:bg-white/5">
+                   {Object.keys(preview.column_mapping).map(k => (
+                     <td key={k} className="py-3 px-3 max-w-[150px] truncate" title={String(row[k])}>{row[k]}</td>
+                   ))}
+                 </tr>
+               ))}
+             </tbody>
+           </table>
+         </div>
+       )}
+
+       {analyze && (
+         <div className="bg-emerald-900/20 p-6 rounded-2xl border border-emerald-500/30">
+           <div className="flex items-center gap-3 mb-6 border-b border-emerald-500/20 pb-4">
+             <CheckCircle2 size={24} className="text-emerald-400" />
+             <div>
+               <h3 className="text-lg font-bold text-emerald-300">Your file (not part of the research dataset)</h3>
+               <p className="text-sm text-emerald-400/80 mt-1">{analyze.summary}</p>
+             </div>
+           </div>
+           
+           <div className="grid md:grid-cols-3 gap-4 mb-6">
+              <div className="bg-slate-950/50 p-4 rounded-xl border border-white/5">
+                <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Row Count</p>
+                <p className="text-2xl font-light text-white mt-1">{analyze.kpis.row_count.toLocaleString('en-US')}</p>
+              </div>
+              <div className="bg-slate-950/50 p-4 rounded-xl border border-white/5">
+                <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Valid Data</p>
+                <p className="text-2xl font-light text-white mt-1">{analyze.kpis.data_quality}%</p>
+              </div>
+              <div className="bg-slate-950/50 p-4 rounded-xl border border-white/5">
+                <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Missing Values</p>
+                <p className="text-2xl font-light text-white mt-1">{analyze.kpis.missing_values_after_cleaning.toLocaleString('en-US')}</p>
+              </div>
+           </div>
+         </div>
+       )}
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const [activeSub, setActiveSub] = useState('overview');
+  
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const sub = params.get('sub');
+      if (sub && SUB_TABS.some(t => t.id === sub)) {
+        setActiveSub(sub);
+      } else {
+        setActiveSub('overview');
+      }
+    };
+    handlePopState();
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleSubChange = (sub: string) => {
+    setActiveSub(sub);
+    const url = new URL(window.location.href);
+    url.searchParams.set('sub', sub);
+    window.history.pushState({}, '', url.toString());
+  };
+
+  return (
+    <div className="p-4 md:p-8 space-y-6 relative z-10">
+      <div>
+        <h1 className="text-3xl font-light tracking-tighter text-white">Data & EDA</h1>
+        <p className="text-slate-400 mt-1 text-sm">Explore WIPO, USPTO, BigQuery data and NMF clustering.</p>
+      </div>
+
+      <div className="flex gap-2 border-b border-white/10 pb-4 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+        {SUB_TABS.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => handleSubChange(tab.id)}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+              activeSub === tab.id ? 'bg-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,0.4)]' : 'text-slate-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-[500px] pt-4">
+        {activeSub === 'overview' && <OverviewTab />}
+        {activeSub === 'trends' && <TrendsTab />}
+        {activeSub === 'topics' && <TopicsTab />}
+        {activeSub === 'quality' && <QualityTab />}
+        {activeSub === 'upload' && <UploadTab />}
       </div>
     </div>
   );

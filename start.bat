@@ -1,37 +1,37 @@
-REPLACE WHOLE FILE
 @echo off
 echo ==========================================
-echo KHOI DONG HE THONG AI-COMMERCE
+echo STARTING AI-COMMERCE SYSTEM
 echo ==========================================
 
-:: 1. Thiet lap va chay Backend (FastAPI)
-echo [1/2] Dang xu ly Backend...
+:: 1. Setup and run Backend (FastAPI)
+echo [1/2] Processing Backend...
 cd backend
 if not exist "venv\Scripts\activate.bat" (
-    echo Tao moi truong ao venv cho backend...
+    echo Creating virtual environment for backend...
     python -m venv venv
 )
 call venv\Scripts\activate.bat
-echo Cai dat thu vien Python (neu chua co)...
+echo Installing Python dependencies...
 pip install -r requirements.txt
-echo Khoi dong FastAPI (Port 8000)...
+echo Starting FastAPI (Port 8000)...
+:: To force a specific run folder, enter its name below (e.g., set ACTIVE_RUN=run_2026)
+set ACTIVE_RUN=
 start "FastAPI Backend" cmd /c "venv\Scripts\activate.bat && uvicorn main:app --reload --port 8000"
 cd ..
 
-:: 2. Thiet lap va chay Frontend (Next.js)
-echo [2/2] Dang xu ly Frontend...
+:: 2. Setup and run Frontend (Next.js)
+echo [2/2] Processing Frontend...
 cd frontend
 if not exist "node_modules" (
-    echo Cai dat thu vien Node.js...
+    echo Installing Node.js dependencies...
     call npm install
-    call npm install framer-motion lucide-react three @react-three/fiber @react-three/drei
 )
-echo Khoi dong Next.js (Port 3000)...
+echo Starting Next.js (Port 3000)...
 start "Next.js Frontend" cmd /c "npm run dev"
 cd ..
 
 echo ==========================================
-echo He thong dang chay!
+echo System is running!
 echo Backend API: http://localhost:8000
 echo Frontend UI: http://localhost:3000
 echo ==========================================

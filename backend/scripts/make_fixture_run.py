@@ -10,10 +10,16 @@ from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import SGDClassifier
 
-def main():
-    run_id = "fixture"
-    base_dir = Path(__file__).parent.parent / "data" / "runs" / run_id
+def main(output_dir=None):
+    if output_dir:
+        base_dir = Path(output_dir)
+    else:
+        run_id = "fixture"
+        base_dir = Path(__file__).parent.parent / "data" / "runs" / run_id
     base_dir.mkdir(parents=True, exist_ok=True)
+    
+    random.seed(42)
+    np.random.seed(42)
     
     domains = [
         "Recommendation & Personalization", "Pricing & Promotions",
@@ -22,16 +28,22 @@ def main():
         "Immersive & Virtual Commerce", "Marketing & Customer Analytics"
     ]
     
-    # 1. Forecast errors & metrics (Khớp Invariant toán học)
+    # 1. Forecast errors & metrics (Match Mathematical Invariant)
     f_errors = []
-    for year in [2024, 2025]:
-        for d in domains:
-            actual = random.randint(50, 1000)
-            pred = actual + random.randint(-50, 50)
-            f_errors.append({
-                "scope": "ALL_MASTER", "period": "FY", "test_year": year,
-                "domain": d, "actual": float(actual), "prediction": float(pred), "abs_error": float(abs(actual - pred))
-            })
+    for year in [2024, 2025, 2026]:
+        periods = ["FY", "JAN_AUG"]
+        for p in periods:
+            for d in domains:
+                actual = random.randint(50, 1000)
+                if p == "JAN_AUG" and year == 2026:
+                    # Intentionally create large errors for negative R2
+                    pred = actual + random.randint(500, 1000)
+                else:
+                    pred = actual + random.randint(-50, 50)
+                f_errors.append({
+                    "scope": "ALL_MASTER", "period": p, "test_year": year,
+                    "domain": d, "actual": float(actual), "prediction": float(pred), "abs_error": float(abs(actual - pred))
+                })
     df_err = pd.DataFrame(f_errors)
     df_err.to_csv(base_dir / "forecast_locked_domain_errors.csv", index=False)
     
@@ -127,11 +139,13 @@ def main():
     df_preds.to_csv(base_dir / "full_patent_ml_predictions.csv", index=False)
     
     for y in ["2015", "2018", "2020", "2022", "2024", "2025", "2026"]:
-        for d in domains:
-            domain_counts.append({
-                "scope": "ALL_MASTER", "period": "FY", "year": y,
-                "domain": d, "n_patents": random.randint(10, 100)
-            })
+        periods = ["FY", "JAN_AUG"]
+        for p in periods:
+            for d in domains:
+                domain_counts.append({
+                    "scope": "ALL_MASTER", "period": p, "year": y,
+                    "domain": d, "n_patents": random.randint(10, 100)
+                })
     pd.DataFrame(domain_counts).to_csv(base_dir / "annual_domain_counts_by_ml_label.csv", index=False)
     
     # 5. Sinh agg_country_year_tech_label.csv
@@ -301,31 +315,34 @@ def main():
     if db_path.exists():
         db_path.unlink()
     conn = sqlite3.connect(db_path)
-    conn.execute('''
+    
+    merged = pd.merge(df_master, df_preds[['canonical_unit_id', 'predicted_R_label']], on='canonical_unit_id', how='left')
+    
+    all_cols = list(merged.columns)
+    fts_cols = []
+    for c in all_cols:
+        if c in ['title', 'abstract']:
+            fts_cols.append(f"{c}")
+        else:
+            fts_cols.append(f"{c} UNINDEXED")
+            
+    fts_cols_str = ",\n            ".join(fts_cols)
+    
+    conn.execute(f'''
         CREATE VIRTUAL TABLE patents USING fts5(
-            record_id UNINDEXED, 
-            canonical_unit_id UNINDEXED, 
-            title, 
-            abstract, 
-            publication_year UNINDEXED, 
-            country UNINDEXED, 
-            assignee, 
-            patent_lookup_url UNINDEXED, 
-            predicted_R_label UNINDEXED
+            {fts_cols_str}
         );
     ''')
-    merged = pd.merge(df_master, df_preds[['canonical_unit_id', 'predicted_R_label']], on='canonical_unit_id', how='left')
-    cols = ['record_id', 'canonical_unit_id', 'title', 'abstract', 'publication_year', 'country', 'assignee', 'patent_lookup_url', 'predicted_R_label']
-    for c in cols:
-        if c not in merged.columns:
-            merged[c] = ""
-    merged[cols].fillna("").to_sql('patents_temp', conn, if_exists='replace', index=False)
-    conn.execute('INSERT INTO patents SELECT record_id, canonical_unit_id, title, abstract, publication_year, country, assignee, patent_lookup_url, predicted_R_label FROM patents_temp')
+
+    merged.fillna("").to_sql('patents_temp', conn, if_exists='replace', index=False)
+    
+    cols_insert = ", ".join(all_cols)
+    conn.execute(f'INSERT INTO patents SELECT {cols_insert} FROM patents_temp')
     conn.execute('DROP TABLE patents_temp')
     conn.commit()
     conn.close()
 
-    print(f"Da tao hoan chinh Fixture run tai: {base_dir}")
+    print(f"Successfully created fixture run at: {base_dir}")
 
 if __name__ == "__main__":
     main()

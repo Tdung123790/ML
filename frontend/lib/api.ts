@@ -14,20 +14,44 @@ export interface ApiResponse<T> {
   error?: ApiError;
 }
 
-export async function apiClient<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+const metaCache = new Map<string, Promise<unknown>>();
 
-  const json = await res.json();
-  if (!res.ok) {
-    throw json.error || { code: 'HTTP_ERROR', message: `HTTP Error ${res.status}` };
+export async function apiClient<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
+  const headers = { ...options?.headers } as Record<string, string>;
+  if (!(options?.body instanceof FormData)) {
+    headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+  } else {
+    delete headers['Content-Type'];
   }
-  return json;
+
+  try {
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+
+    const text = await res.text();
+    let json;
+    try {
+      json = text ? JSON.parse(text) : {};
+    } catch {
+      throw { code: 'PARSE_ERROR', message: 'Server data parsing error (not JSON).' };
+    }
+
+    if (!res.ok) {
+      throw json.error || { code: 'HTTP_ERROR', message: `Server connection error (Status code: ${res.status}).` };
+    }
+    return json;
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') throw err;
+    if (typeof err === 'object' && err !== null && 'code' in err) throw err;
+    throw { code: 'NETWORK_ERROR', message: 'Cannot connect to the server. Please check your network.' };
+  }
+}
+
+export function isVerifiedRun(run: { is_demo?: boolean } | null, warnings?: { severity?: string }[]) {
+  if (!run || run.is_demo) return false;
+  return !warnings?.some(w => w.severity === 'error');
 }
 
 export function useApi<T>(endpoint: string | null) {
@@ -35,27 +59,41 @@ export function useApi<T>(endpoint: string | null) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
-  const fetchData = useCallback(async (abortSignal?: AbortSignal) => {
+  const fetchData = useCallback(async (abortSignal?: AbortSignal, forceRetry = false) => {
     if (!endpoint) return;
     setLoading(true);
     setError(null);
     try {
-      const result = await apiClient<T>(endpoint, { signal: abortSignal });
+      let promise;
+      if (endpoint === '/api/meta' && !forceRetry) {
+        if (!metaCache.has(endpoint)) {
+          const p = apiClient<T>(endpoint).catch(err => {
+            metaCache.delete(endpoint);
+            throw err;
+          });
+          metaCache.set(endpoint, p);
+        }
+        promise = metaCache.get(endpoint)!;
+      } else {
+        promise = apiClient<T>(endpoint, { signal: abortSignal });
+      }
+      const result = await promise as ApiResponse<T>;
+      if (abortSignal?.aborted) return;
       setData(result);
+      setLoading(false);
     } catch (err: unknown) {
+      if (abortSignal?.aborted) return;
       if (err instanceof Error && err.name === 'AbortError') return;
       setError(err as ApiError);
-    } finally {
       setLoading(false);
     }
   }, [endpoint]);
 
   useEffect(() => {
     const controller = new AbortController();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchData(controller.signal);
+    setTimeout(() => { void fetchData(controller.signal); }, 0);
     return () => controller.abort();
   }, [fetchData]);
 
-  return { data, loading, error, retry: () => fetchData() };
+  return { data, loading, error, retry: () => fetchData(undefined, true) };
 }

@@ -1,12 +1,9 @@
 import re
 import json
-import numpy as np
 import pandas as pd
 from typing import Dict, Any, List, Tuple, Optional
-import httpx
 
-from store import RunStore, NoData
-from config import LLM_PROXY_URL, LLM_MODEL
+from store import RunStore, NoData, build_country_profile
 
 # ==========================================
 # 13 Whitelisted read-only tools
@@ -55,54 +52,33 @@ def tool_get_confusion_matrix(store: RunStore) -> Dict[str, Any]:
         "row_count": len(records)
     }
 
-def tool_explain_negative_r2(store: RunStore) -> Dict[str, Any]:
-    df = store.get_csv("forecast_locked_domain_errors.csv")
+def tool_explain_negative_r2(store: RunStore, target_year: str, target_period: str) -> Dict[str, Any]:
+    df = store.get_csv("forecast_locked_domain_errors.csv", copy=True)
     df['actual'] = pd.to_numeric(df['actual'], errors='coerce')
     df['prediction'] = pd.to_numeric(df['prediction'], errors='coerce')
     
-    groups = list(df.groupby(['scope', 'period', 'test_year']))
-    if not groups:
+    df_target = df[(df['test_year'] == target_year) & (df['period'] == target_period)]
+    if df_target.empty:
         return {"data": {}, "source_file": "forecast_locked_domain_errors.csv", "row_count": 0}
         
-    selected_key = None
-    selected_grp = None
-    selected_stats = None
+    sse = float(((df_target['actual'] - df_target['prediction'])**2).sum())
+    sst = float(((df_target['actual'] - df_target['actual'].mean())**2).sum())
+    r2 = float(1 - (sse / sst)) if sst != 0 else 0.0
     
-    # Ưu tiên tìm nhóm có R2 âm (ví dụ Jan-Aug 2026)
-    for (s, p, y), grp in groups:
-        sse = float(((grp['actual'] - grp['prediction'])**2).sum())
-        sst = float(((grp['actual'] - grp['actual'].mean())**2).sum())
-        r2 = float(1 - (sse / sst)) if sst != 0 else 0.0
-        if r2 < 0:
-            selected_key = (s, p, y)
-            selected_grp = grp
-            selected_stats = (sse, sst, r2)
-            break
-            
-    if selected_grp is None:
-        (s, p, y), selected_grp = groups[-1]
-        sse = float(((selected_grp['actual'] - selected_grp['prediction'])**2).sum())
-        sst = float(((selected_grp['actual'] - selected_grp['actual'].mean())**2).sum())
-        r2 = float(1 - (sse / sst)) if sst != 0 else 0.0
-    else:
-        s, p, y = selected_key
-        sse, sst, r2 = selected_stats
-        
-    n_domains = len(selected_grp)
-    over_forecast_count = int((selected_grp['prediction'] > selected_grp['actual']).sum())
-    under_forecast_count = int((selected_grp['prediction'] < selected_grp['actual']).sum())
+    n_domains = len(df_target)
+    over_forecast_count = int((df_target['prediction'] > df_target['actual']).sum())
+    under_forecast_count = int((df_target['prediction'] < df_target['actual']).sum())
     
     res = {
-        "scope": s,
-        "period": p,
-        "test_year": str(y),
+        "scope": df_target.iloc[0]['scope'],
+        "period": target_period,
+        "test_year": target_year,
         "SSE": round(sse, 2),
         "SST": round(sst, 2),
         "R2": round(r2, 4),
         "n_domains": n_domains,
         "over_forecast_domains": over_forecast_count,
-        "under_forecast_domains": under_forecast_count,
-        "explanation": "R² âm phản ánh SSE > SST trên cùng tập test (mô hình dự báo có sai số lớn hơn phương sai thực tế quanh trung bình). Không suy diễn ra temporal drift từ R² âm."
+        "under_forecast_domains": under_forecast_count
     }
     return {
         "data": res,
@@ -154,24 +130,40 @@ def tool_get_topics(store: RunStore) -> Dict[str, Any]:
 
 def tool_search_patents(store: RunStore, q: str = "", country: Optional[str] = None, year: Optional[str] = None, limit: int = 5) -> Dict[str, Any]:
     conn = store.get_sqlite_conn()
-    cursor = conn.cursor()
-    where = []
-    params = []
-    if q:
-        where.append("patents MATCH ?")
-        params.append(q)
-    if country:
-        where.append("country = ?")
-        params.append(country)
-    if year:
-        where.append("publication_year = ?")
-        params.append(year)
-    clause = " WHERE " + " AND ".join(where) if where else ""
-    sql = f"SELECT record_id, canonical_unit_id, title, publication_year, country, predicted_R_label, patent_lookup_url FROM patents{clause} LIMIT ?"
-    params.append(limit)
-    cursor.execute(sql, params)
-    rows = [dict(r) for r in cursor.fetchall()]
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        where = []
+        params = []
+        
+        tokens = []
+        if q:
+            tokens = [t for t in re.sub(r'[^a-zA-Z0-9\s]', ' ', q).split() if t]
+            if tokens:
+                safe_q = " ".join([f'"{t}"' for t in tokens])
+                where.append("patents MATCH ?")
+                params.append(safe_q)
+                
+        if country:
+            where.append("country = ?")
+            params.append(country)
+        if year:
+            where.append("publication_year = ?")
+            params.append(year)
+            
+        clause = " WHERE " + " AND ".join(where) if where else ""
+        sql = f"SELECT record_id, canonical_unit_id, title, publication_year, country, predicted_R_label, patent_lookup_url FROM patents{clause}"
+        
+        if q and tokens:
+            sql += " ORDER BY rank"
+            
+        sql += " LIMIT ?"
+        params.append(limit)
+        
+        cursor.execute(sql, params)
+        rows = [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+        
     return {
         "data": rows,
         "source_file": "patents.sqlite",
@@ -179,29 +171,23 @@ def tool_search_patents(store: RunStore, q: str = "", country: Optional[str] = N
     }
 
 def tool_get_country_profile(store: RunStore, iso2: str) -> Dict[str, Any]:
-    iso2 = iso2.upper()
-    df = store.get_csv("agg_country_year_tech_label.csv")
-    c_df = df[df['country'] == iso2]
-    c_df['n'] = pd.to_numeric(c_df['n'], errors='coerce').fillna(0)
-    
-    total = int(c_df[c_df['technologies'] == 'ALL']['n'].sum()) if not c_df.empty else 0
-    tech_df = c_df[c_df['technologies'] != 'ALL'].groupby('technologies')['n'].sum().reset_index()
-    tech_mix = tech_df.sort_values('n', ascending=False).to_dict(orient='records')
-    
-    res = {
-        "iso2": iso2,
-        "total_units": total,
-        "technology_mix": tech_mix
-    }
-    return {
-        "data": res,
-        "source_file": "agg_country_year_tech_label.csv",
-        "row_count": len(tech_mix)
-    }
+    try:
+        res = build_country_profile(store, iso2)
+        return {
+            "data": res,
+            "source_file": "agg_country_year_tech_label.csv",
+            "row_count": len(res.get("technology_mix", []))
+        }
+    except NoData:
+        return {
+            "data": {},
+            "source_file": "agg_country_year_tech_label.csv",
+            "row_count": 0
+        }
 
 def tool_compare_countries(store: RunStore, iso_list: List[str]) -> Dict[str, Any]:
     isos = [c.upper().strip() for c in iso_list]
-    df = store.get_csv("agg_country_year_tech_label.csv")
+    df = store.get_csv("agg_country_year_tech_label.csv", copy=True)
     df['n'] = pd.to_numeric(df['n'], errors='coerce').fillna(0)
     res = {}
     for iso in isos:
@@ -249,108 +235,200 @@ def verify_numeric_grounding(answer: str, tool_results: List[Dict[str, Any]], qu
 # Router & Pipeline
 # ==========================================
 
+COUNTRY_MAP = {
+    "nhật bản": "JP", "nhật": "JP", "japan": "JP", "jp": "JP",
+    "mỹ": "US", "hoa kỳ": "US", "us": "US", "united states": "US",
+    "trung quốc": "CN", "china": "CN", "cn": "CN",
+    "hàn quốc": "KR", "korea": "KR", "kr": "KR",
+    "đức": "DE", "germany": "DE", "de": "DE",
+    "ấn độ": "IN", "india": "IN", "in": "IN",
+    "việt nam": "VN", "vietnam": "VN", "vn": "VN",
+    "pháp": "FR", "france": "FR",
+    "anh": "GB", "uk": "GB", "united kingdom": "GB"
+}
+ISO_RE = re.compile(r'\b(US|JP|CN|KR|DE|IN|VN|FR|GB)\b')  # chỉ khớp chữ HOA trong câu gốc
+
+def find_country(message: str):
+    msg = message.lower()
+    for key in sorted((k for k in COUNTRY_MAP if len(k) > 2), key=len, reverse=True):
+        if re.search(rf'(?<!\w){re.escape(key)}(?!\w)', msg):
+            return key, COUNTRY_MAP[key]
+    m = ISO_RE.search(message)
+    return (m.group(1), m.group(1)) if m else (None, None)
 def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[str, Any]], bool]:
     msg = message.lower()
     tool_calls = []
     
     # 1. Câu hỏi R2 âm
-    if any(k in msg for k in ["r² âm", "r2 âm", "negative r2", "âm", "negative"]) and any(k in msg for k in ["forecast", "dự báo", "tại sao", "vì sao", "2026"]):
-        res = tool_explain_negative_r2(store)
-        tool_calls.append({"tool": "explain_negative_r2", "args": {}, "source_file": res["source_file"], "row_count": res["row_count"]})
+    if re.search(r'\b(r²|r2)\b', msg) and re.search(r'\bâm\b|\bnegative\b', msg):
+        target_year = next((y for y in ["2024", "2025", "2026"] if y in msg), "2026")
+        target_period = "JAN_AUG" if "jan-aug" in msg or target_year == "2026" else "FY"
+        
+        res = tool_explain_negative_r2(store, target_year, target_period)
+        tool_calls.append({"tool": "explain_negative_r2", "args": {"year": target_year, "period": target_period}, "source_file": res["source_file"], "row_count": res["row_count"]})
         data = res["data"]
+        if not data:
+            return f"Could not find forecast error data for period {target_period} of year {target_year}.", tool_calls, False
+            
         answer = (
-            f"Trong dự báo AI-Commerce ({data.get('period', 'Jan-Aug 2026')}), R² âm ({data.get('R2', '-0.308')}) xảy ra do SSE lớn hơn SST "
-            f"(tổng bình phương sai số dự báo SSE = {data.get('SSE')} lớn hơn tổng bình phương độ lệch so với giá trị trung bình SST = {data.get('SST')}) "
-            f"trên {data.get('n_domains', 8)} nhóm công nghệ. "
-            f"Mô hình có hiện tượng dự báo cao hơn thực tế (over-forecast) ở {data.get('over_forecast_domains')} nhóm. "
-            f"Theo nguyên tắc nghiên cứu, R² âm phản ánh sai số mô hình kém hơn đường cơ sở, hoàn toàn KHÔNG chứng minh sự tồn tại của độ lệch thời gian (temporal drift)."
+            f"In the AI-Commerce forecast ({data.get('scope')} - {data.get('period')} {data.get('test_year')}), a negative R² ({data.get('R2')}) occurs because SSE is greater than SST "
+            f"(Sum of Squared Errors SSE = {data.get('SSE')} is greater than Total Sum of Squares SST = {data.get('SST')}) "
+            f"across {data.get('n_domains')} technology domains. "
+            f"The model over-forecasts in {data.get('over_forecast_domains')} domains. "
+            f"According to research principles, a negative R² indicates model error is worse than the baseline, and absolutely DOES NOT prove the existence of temporal drift."
         )
         return answer, tool_calls, False
 
     # 2. Câu hỏi R1 vs R2 Codebook
-    if ("r1" in msg and "r2" in msg) or ("codebook" in msg and ("nhãn" in msg or "r1" in msg or "r2" in msg)):
+    if re.search(r'\br1\b', msg) and re.search(r'\br2\b', msg):
         res = tool_get_codebook(store)
         tool_calls.append({"tool": "get_codebook", "args": {}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        records = res["data"]
+        
+        r1_data = next((r for r in records if r["MÃ"] == "R1"), None)
+        r2_data = next((r for r in records if r["MÃ"] == "R2"), None)
+        
+        if not r1_data or not r2_data:
+            return "Could not find R1 and R2 label information in the Codebook.", tool_calls, False
+            
+        import config
+        fallback_map = {
+            "R0": {"label_meaning": "Insufficient evidence of AI-Commerce relevance", "warning": "Does not mean the patent uses no AI in any context"},
+            "R1": {"label_meaning": "Shows related signs but lacks functional evidence", "warning": "High confusion rate group; requires text review"},
+            "R2": {"label_meaning": "AI is directly applied in e-commerce", "warning": "Must prove AI mechanism is tied to business operations"},
+            "R9": {"label_meaning": "Undetermined due to missing information", "warning": "Do not force a 3-class model to return R9 if not trained on it"}
+        }
+        english_map = getattr(config, "ENGLISH_CODEBOOK_MAP", fallback_map)
+        r1_eng = english_map.get("R1", {})
+        r2_eng = english_map.get("R2", {})
+        
         answer = (
-            "Theo Codebook nghiên cứu:\n"
-            "- Nhãn R1 (Có liên quan nhưng chưa đủ bằng chứng): Tín hiệu AI hoặc Thương mại xuất hiện rời rạc, liên kết chức năng nghiệp vụ chưa được chứng minh rõ trong văn bản sáng chế. Đây là nhóm có tỷ lệ nhầm lẫn cao nhất.\n"
-            "- Nhãn R2 (AI-Commerce trực tiếp): Bắt buộc phải có bằng chứng AI được ứng dụng trực tiếp vào nghiệp vụ thương mại điện tử.\n"
-            "Quy tắc gắn nhãn: Tuyệt đối không ép nhãn R1 lên R2 nếu thiếu chứng cứ thực tế."
+            "According to the research Codebook:\n"
+            f"- Label R1 ({r1_eng.get('label_meaning', r1_data['NHÃN / CỜ'])}): {r1_data['QUY TẮC THỰC HIỆN']} - {r1_eng.get('warning', r1_data['GIỚI HẠN'])}\n"
+            f"- Label R2 ({r2_eng.get('label_meaning', r2_data['NHÃN / CỜ'])}): {r2_data['QUY TẮC THỰC HIỆN']} - {r2_eng.get('warning', r2_data['GIỚI HẠN'])}"
         )
         return answer, tool_calls, False
 
-    # 3. So sánh SGD Logistic vs Linear SVM
-    if ("sgd" in msg or "logistic" in msg) and ("svm" in msg or "linear svm" in msg):
+    # 3. So sánh mô hình
+    if re.search(r'\b(so sánh|compare)\b', msg) and ("logistic" in msg or "svm" in msg or "ridge" in msg or "nb" in msg or "sgd" in msg):
         res = tool_compare_models(store)
         tool_calls.append({"tool": "compare_models", "args": {}, "source_file": res["source_file"], "row_count": res["row_count"]})
         models = res["data"]
-        sgd = next((m for m in models if m.get("model") == "SGD Logistic"), {})
-        svm = next((m for m in models if m.get("model") == "Linear SVM"), {})
+        
+        # Extract models mentioned
+        model_names = [m["model"] for m in models]
+        mentioned = [name for name in model_names if name.lower() in msg or (name.split()[0].lower() in msg)]
+        
+        if len(mentioned) < 2:
+            mentioned = ["SGD Logistic", "Linear SVM"] # Fallback if specific names not fully parsed
+        
+        m1 = next((m for m in models if m.get("model") == mentioned[0]), {})
+        m2 = next((m for m in models if m.get("model") == mentioned[1]), {})
+        
+        if not m1 or not m2:
+            return "Could not find data for the requested models.", tool_calls, False
+        
+        f1_m1 = float(m1.get('macro_F1_2023', 0))
+        f1_m2 = float(m2.get('macro_F1_2023', 0))
+        better_model = m1['model'] if f1_m1 > f1_m2 else m2['model']
+        
+        res_holdout = tool_get_holdout_metrics(store)
+        tool_calls.append({"tool": "get_holdout_metrics", "args": {}, "source_file": res_holdout["source_file"], "row_count": res_holdout["row_count"]})
+        actual_selected = res_holdout["data"].get("selected_classifier", "Unknown")
+        
         answer = (
-            f"Trên cùng tập validation 2023:\n"
-            f"- SGD Logistic đạt Macro-F1 là {sgd.get('macro_F1_2023', '0.7928')} và Accuracy là {sgd.get('accuracy_2023', '0.848')}.\n"
-            f"- Linear SVM đạt Macro-F1 là {svm.get('macro_F1_2023', '0.7831')} và Accuracy là {svm.get('accuracy_2023', '0.840')}.\n"
-            f"Mô hình SGD Logistic được lựa chọn do có chỉ số Macro-F1 cao hơn trên tập kiểm thử phát triển."
+            f"On the same 2023 validation set:\n"
+            f"- {m1['model']} achieves a Macro-F1 of {m1.get('macro_F1_2023')} and Accuracy of {m1.get('accuracy_2023')}.\n"
+            f"- {m2['model']} achieves a Macro-F1 of {m2.get('macro_F1_2023')} and Accuracy of {m2.get('accuracy_2023')}.\n"
+            f"Between these two, {better_model} has a higher Macro-F1 score. In practice, the system selected the {actual_selected} model (based on the most comprehensive metrics)."
         )
         return answer, tool_calls, False
 
-    # 4. Nhóm sáng chế nổi bật tại Nhật Bản
-    if any(k in msg for k in ["nhật bản", "japan", "jp"]) and any(k in msg for k in ["nổi bật", "nhóm", "công nghệ", "sáng chế"]):
-        res = tool_get_country_profile(store, "JP")
-        tool_calls.append({"tool": "get_country_profile", "args": {"iso2": "JP"}, "source_file": res["source_file"], "row_count": res["row_count"]})
+    country_name_found, iso2_found = find_country(message)
+    is_country_query = iso2_found is not None
+
+    # 4. Nhóm sáng chế nổi bật tại quốc gia
+# 4. Prominent patent groups by country
+    if is_country_query and re.search(r'\b(nổi bật|nhóm|công nghệ|sáng chế|prominent|group|groups|technology|patent|patents)\b', msg) and not re.search(r'\broadmap\b', msg):
+        country_name, iso2 = country_name_found, iso2_found
+        
+        res = tool_get_country_profile(store, iso2)
+        tool_calls.append({"tool": "get_country_profile", "args": {"iso2": iso2}, "source_file": res["source_file"], "row_count": res["row_count"]})
         data = res["data"]
+        overview = data.get("overview", {})
+        total_units = overview.get("total_units", 0)
+        
+        if total_units == 0:
+            return f"Could not find patent data for {country_name} ({iso2}).", tool_calls, False
+            
         techs = data.get("technology_mix", [])
-        top_names = [t.get("technologies") for t in techs[:3] if t.get("technologies")]
+        top_names = [t.get("technology") for t in techs[:3] if t.get("technology")]
         answer = (
-            f"Dữ liệu thu thập tại Nhật Bản (JP) ghi nhận tổng cộng {data.get('total_units', 0)} đơn vị sáng chế duy nhất theo thẩm quyền công bố (publication jurisdiction). "
-            f"Các nhóm công nghệ nổi bật nhất gồm: {', '.join(top_names) if top_names else 'Recommendation & Logistics'}. "
-            f"Lưu ý: Thống kê chỉ phản ánh phạm vi dữ liệu thu thập (collected patent dataset), không đại diện cho toàn bộ sáng chế của Nhật Bản."
+            f"Data collected for {country_name} ({iso2}) records a total of {total_units} unique patent units by publication jurisdiction. "
+            f"The most prominent technology groups are: {', '.join(top_names) if top_names else 'None'}. "
+            f"Note: Statistics only reflect the collected patent dataset and do not represent all patents from {country_name}."
         )
         return answer, tool_calls, False
 
-    # 5. Roadmap 2027-2030 cho Hoa Kỳ
-    if any(k in msg for k in ["hoa kỳ", "mỹ", "united states", "us"]) and any(k in msg for k in ["roadmap", "2027", "2030", "chứng cứ"]):
-        res = tool_get_roadmap(store)
-        tool_calls.append({"tool": "get_roadmap", "args": {}, "source_file": res["source_file"], "row_count": res["row_count"]})
+    # 5. Roadmap 2027-2030 cho quốc gia
+    if is_country_query and re.search(r'\broadmap\b', msg):
+        country_name, iso2 = country_name_found, iso2_found
+        
+        res = tool_get_country_profile(store, iso2)
+        tool_calls.append({"tool": "get_country_profile", "args": {"iso2": iso2}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        data = res["data"]
+        
+        if not data:
+            return f"Could not find roadmap data for {country_name}.", tool_calls, False
+            
+        is_local = data.get("country_roadmap_available", False)
+        roadmap_source = "is calculated specifically for the region" if is_local else "uses the global fallback roadmap due to insufficient local data"
+        
+        roadmap_items = data.get("roadmap", [])
+        if not roadmap_items:
+            return f"The proposed 2027-2030 roadmap for {country_name} {roadmap_source}, however no items have been recorded.", tool_calls, False
+            
+        top_tech = roadmap_items[0]
         answer = (
-            "Roadmap đề xuất 2027–2030 cho Hoa Kỳ được xây dựng dựa trên công thức Priority Score = 0.6 * percentile_rank(patents_2025) + 0.4 * percentile_rank(ratio_2025_to_2022) "
-            "trên tập nhãn dự báo ML_PRED_R2. "
-            "Các nhóm ưu tiên cao (Top 3) được xếp vào giai đoạn '2027 validate', tiếp theo là '2028 pilot', và các nhóm còn lại thuộc '2029-2030 monitor'. "
-            "Chứng cứ căn cứ vào khối lượng hồ sơ và tốc độ tăng trưởng thực tế. Lưu ý: Roadmap gợi ý bởi mô hình, không phải chiến lược chính thức của quốc gia."
+            f"The proposed 2027–2030 roadmap for {country_name} ({iso2}) {roadmap_source} based on the ML_PRED_R2 forecasted label set. "
+            f"The formula is: {data.get('roadmap_formula')}. "
+            f"For example, the highest priority is {top_tech.get('technology')} (priority score {top_tech.get('priority_score')}) located in the '{top_tech.get('roadmap_phase')}' phase. "
+            "Evidence is based on patent volume and actual growth rate. Note: The roadmap is suggested by the model, not an official national strategy."
         )
         return answer, tool_calls, False
 
-    # 6. Ngoài phạm vi -> Refused
+    # 6. Tìm kiếm patent
+    if re.search(r'\b(tìm|search)\b', msg) and re.search(r'\b(sáng chế|patent|patents)\b', msg):
+        match = re.search(r'\b(?:về|about)\s+([^\.]+)', msg)
+        q = match.group(1).strip() if match else ""
+        
+        # Filter to english valid keywords only for FTS
+        eng_tokens = [t for t in re.sub(r'[^a-zA-Z0-9\s]', ' ', q).split() if t]
+        
+        if not eng_tokens:
+            return "The patent search index primarily uses English. Please provide valid English keywords (e.g., 'machine learning', 'blockchain').", tool_calls, False
+        
+        q_clean = " ".join(eng_tokens)
+        res = tool_search_patents(store, q=q_clean, limit=5)
+        tool_calls.append({"tool": "search_patents", "args": {"q": q_clean, "limit": 5}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        patents = res["data"]
+        
+        if not patents:
+            return f"No patents found for the keyword '{q_clean}'.", tool_calls, False
+            
+        titles = [f"- {p['record_id']}: {p['title']}" for p in patents]
+        answer = f"Found {len(patents)} results for the keyword '{q_clean}':\n" + "\n".join(titles)
+        return answer, tool_calls, False
+
+    # 7. Ngoài phạm vi -> Refused
     answer = (
-        "Xin lỗi, tôi là AI Research Assistant chuyên trách phân tích sáng chế AI-Commerce. "
-        "Tôi chỉ có thể giải đáp các câu hỏi trong phạm vi: giải thích nhãn Codebook (R0/R1/R2), so sánh các thuật toán phân loại ML, "
-        "phân tích bản chất số học của sai số dự báo (R² âm), tra cứu nhóm chủ đề NMF và lộ trình công nghệ (roadmap) theo quốc gia."
+        "I am an AI Research Assistant dedicated to AI-Commerce patent analysis. "
+        "I can only answer questions within scope: explaining Codebook labels (R0/R1/R2), comparing ML classification algorithms, "
+        "analyzing the numerical nature of forecast errors (negative R²), looking up NMF topic groups, and country-specific technology roadmaps."
     )
     return answer, [], True
 
 async def process_chat(store: RunStore, message: str) -> Tuple[str, List[Dict[str, Any]], bool]:
     det_answer, tool_calls, refused = deterministic_route(store, message)
-    if refused or tool_calls or not LLM_PROXY_URL:
-        return det_answer, tool_calls, refused
-
-    try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            prompt = (
-                f"Bạn là AI Research Assistant cho hệ thống AI-Commerce Patent Intelligence. "
-                f"Nhiệm vụ của bạn là trả lời câu hỏi: '{message}' dựa vào bối cảnh đồ án.\n"
-                f"Nếu không có dữ liệu số để chứng minh, hãy từ chối trả lời."
-            )
-            payload = {
-                "model": LLM_MODEL or "gpt-3.5-turbo",
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.0
-            }
-            res = await client.post(f"{LLM_PROXY_URL.rstrip('/')}/v1/chat/completions", json=payload)
-            if res.status_code == 200:
-                llm_text = res.json()["choices"][0]["message"]["content"]
-                if verify_numeric_grounding(llm_text, tool_calls, message):
-                    return llm_text, tool_calls, False
-    except Exception:
-        pass
-        
+    # LLM fallback is disabled for now: it answers without calling tools and returns no sources.
     return det_answer, tool_calls, refused

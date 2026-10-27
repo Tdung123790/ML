@@ -2,7 +2,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-# Ép hệ thống dùng thư mục fixture
+# Force system to use fixture folder
 os.environ["ACTIVE_RUN"] = "fixture"
 
 from main import app, state
@@ -46,6 +46,12 @@ def test_api_patents_search(client):
     data = res.json()["data"]
     assert type(data["results"]) == list
 
+def test_api_patents_search_special_chars(client):
+    res = client.get("/api/patents/search?q=\"e-commerce\" AND AI-based&limit=5")
+    assert res.status_code == 200
+    data = res.json()["data"]
+    assert type(data["results"]) == list
+
 def test_api_models_setup(client):
     res = client.get("/api/models/setup")
     assert res.status_code == 200
@@ -56,17 +62,46 @@ def test_api_models_setup(client):
 def test_api_classify(client):
     payload = {"title": "AI algorithm", "abstract": "for e-commerce dynamic pricing"}
     res = client.post("/api/classify", json=payload)
-    # Trả về 200 nếu nạp joblib thành công, hoặc 500/400 nếu lỗi
-    if res.status_code == 200:
-        data = res.json()["data"]
-        assert "label" in data
-        assert "supporting_terms" in data
+    assert res.status_code == 200
+    data = res.json()["data"]
+    assert "label" in data
+    assert "supporting_terms" in data
+
+def test_api_classify_empty(client):
+    payload = {"title": "", "abstract": ""}
+    res = client.post("/api/classify", json=payload)
+    assert res.status_code == 400
+
+def test_api_upload_wrong_extension(client):
+    files = {"file": ("test.txt", b"dummy content", "text/plain")}
+    res = client.post("/api/upload/preview", files=files)
+    assert res.status_code == 400
 
 def test_api_forecast_backtest(client):
-    res = client.get("/api/forecast?mode=backtest")
+    res = client.get("/api/forecast?mode=backtest&year=2024&period=FY")
     assert res.status_code == 200
     data = res.json()["data"]
     assert "domains" in data
+    assert len(data["domains"]) == 8
+    assert data["metrics"]["n_domains"] == 8
+    assert "locked_model" in data["metrics"]
+    assert "R2" in data["metrics"]
+    assert "MAE" in data["metrics"]
+    assert "RMSE" in data["metrics"]
+    
+def test_api_forecast_historical(client):
+    res = client.get("/api/forecast?mode=historical&period=FY")
+    assert res.status_code == 200
+    data = res.json()["data"]
+    assert "series" in data
+    
+def test_api_forecast_backtest_negative_r2(client):
+    res = client.get("/api/forecast?mode=backtest&year=2026&period=JAN_AUG")
+    assert res.status_code == 200
+    data = res.json()["data"]
+    if data["metrics"]["R2"] < 0:
+        assert data["explanation"] != ""
+        assert "SSE" in data["explanation"]
 
 def test_api_atlas_countries(client):
     res = client.get("/api/atlas/countries")
@@ -74,8 +109,14 @@ def test_api_atlas_countries(client):
     data = res.json()["data"]
     assert "countries" in data
 
+def test_api_atlas_country_unknown(client):
+    res = client.get("/api/atlas/country/XX")
+    assert res.status_code == 200
+    data = res.json()["data"]
+    assert data["overview"]["total_units"] == 0
+
 def test_api_chat(client):
-    payload = {"message": "Hỏi về nhãn R1 và R2"}
+    payload = {"message": "Ask about R1 and R2 labels"}
     res = client.post("/api/chat", json=payload)
     assert res.status_code == 200
     data = res.json()["data"]

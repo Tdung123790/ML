@@ -6,9 +6,19 @@ import HomeTab from '../components/HomeTab';
 import { LayoutDashboard, BarChart2, Globe, MessageSquare, ShieldCheck, TrendingUp, Home as HomeIcon } from 'lucide-react';
 import Dashboard from '../components/Dashboard';
 import ModelCompare from '../components/ModelCompare';
-import Globe3D from '../components/Globe3D';
 import ChatAgent from '../components/ChatAgent';
 import InteractiveBackground from '../components/InteractiveBackground';
+import dynamic from 'next/dynamic';
+
+const Globe3D = dynamic(() => import('../components/Globe3D'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full flex flex-col items-center justify-center text-slate-500 py-20">
+      <div className="w-8 h-8 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4" />
+      <p className="text-sm font-medium uppercase tracking-widest">Loading 3D Atlas...</p>
+    </div>
+  )
+});
 import Forecasting from '../components/Forecasting';
 
 type TabId = 'home' | 'dashboard' | 'compare' | 'forecast' | 'globe' | 'chat';
@@ -138,7 +148,7 @@ export default function Home() {
 
           {/* Footer */}
           <footer className="mt-auto border-t border-white/5 py-8 bg-slate-950/20 backdrop-blur-md relative z-10">
-            <div className="max-w-7xl mx-auto px-8 flex flex-col md:flex-row justify-center items-center gap-6 text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] text-center">
+            <div className="max-w-7xl mx-auto px-8 flex flex-col md:flex-row justify-center items-center gap-6 text-xs font-bold text-slate-500 uppercase tracking-[0.3em] text-center">
               <div>
                  <span>&copy; 2026 Commerce TechRadar — AI-Commerce Patent Intelligence & Technology Forecasting</span>
               </div>

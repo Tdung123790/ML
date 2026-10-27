@@ -1,175 +1,236 @@
+// REPLACE WHOLE FILE
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Bot, User, Loader2, Quote, ShieldCheck } from 'lucide-react';
-import { API_BASE_URL } from '../lib/api';
+import { Send, AlertTriangle, ShieldCheck, Database, FileText } from 'lucide-react';
+import { apiClient, isVerifiedRun, useApi } from '../lib/api';
+import { RunBadge } from './ui/Shared';
 
-// --- Types ---
-interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  source?: string;
-  confidence?: number;
+interface ToolCallRecord {
+  tool: string;
+  args: Record<string, unknown>;
+  source_file: string;
+  row_count: number;
 }
 
-// --- Main Component ---
+interface RunType {
+  run_id?: string;
+  is_demo?: boolean;
+  model_version?: string;
+  data_version?: string;
+  evaluated_period?: string;
+  sample_size?: number;
+}
+
+interface MetaPayload {
+  warnings?: Array<{ code: string; message: string; severity: string }>;
+}
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  tool_calls?: ToolCallRecord[];
+  refused?: boolean;
+  run?: RunType;
+}
+
+interface ChatResponseData {
+  answer: string;
+  tool_calls: ToolCallRecord[];
+  refused: boolean;
+}
+
+const SUGGESTIONS = [
+  "Why is the forecast R2 negative?",
+  "What is the difference between R1 and R2?",
+  "Compare SGD Logistic and Linear SVM on the validation set",
+  "Which technology groups stand out in Japan?",
+  "Which evidence supports the 2027-2030 roadmap for the United States?"
+];
 
 export default function ChatAgent() {
-  const [messages, setMessages] = useState<Message[]>([
+  const { data: metaData } = useApi<MetaPayload>('/api/meta');
+  const runInfo = (metaData?.run as unknown as RunType) || null;
+  const isVerified = isVerifiedRun(runInfo, metaData?.data?.warnings);
+
+  const [messages, setMessages] = useState<ChatMessage[]>([
     {
-      id: '1',
       role: 'assistant',
-      content: 'Hello! I am your AI Data Analyst. Ask me about forecast projections or inventory status.',
+      content: 'Hello! I can help you understand R0/R1/R2 labels, compare models, analyze forecast errors, and explore technology roadmaps by country.'
     }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages, loading]);
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading, error]);
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || loading) return;
-
-    const userMsg: Message = { id: Date.now().toString(), role: 'user', content: input };
-    setMessages(prev => [...prev, userMsg]);
+  const sendMessage = async (text: string, currentMessages = messages) => {
+    if (!text.trim() || loading) return;
+    
+    const newMessages: ChatMessage[] = [...currentMessages, { role: 'user', content: text }];
+    setMessages(newMessages);
     setInput('');
     setLoading(true);
-
+    setError(null);
+    
     try {
-      const res = await fetch(`${API_BASE_URL}/api/chat`, {
+      const res = await apiClient<ChatResponseData>('/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: input }),
+        body: JSON.stringify({ message: text })
       });
-      if (!res.ok) throw new Error("Agent unreachable");
-      const data = await res.json();
       
-      const assistantMsg: Message = {
-        id: (Date.now() + 1).toString(),
+      setMessages([...newMessages, {
         role: 'assistant',
-        content: data.result,
-        source: data.source,
-        confidence: data.confidence,
-      };
-      setMessages(prev => [...prev, assistantMsg]);
-    } catch {
-      setMessages(prev => [...prev, {
-        id: Date.now().toString(),
-        role: 'assistant',
-        content: 'The agent could not be reached. Please try again later.',
+        content: res.data.answer,
+        tool_calls: res.data.tool_calls,
+        refused: res.data.refused,
+        run: res.run as unknown as RunType
       }]);
+    } catch (err: unknown) {
+      const errObj = err as { message?: string };
+      setError(errObj.message || 'An error occurred. Please try again.');
     } finally {
       setLoading(false);
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  };
+
+  const handleRetry = () => {
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg && lastMsg.role === 'user') {
+      const prevMessages = messages.slice(0, -1);
+      setMessages(prevMessages);
+      sendMessage(lastMsg.content, prevMessages);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto h-[calc(100dvh-180px)] flex flex-col bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden relative z-10">
-      
-      {/* Subtle Inner Glow */}
-      <div className="absolute inset-0 bg-gradient-to-b from-indigo-500/5 to-transparent pointer-events-none" />
-
-      {/* Chat Header */}
-      <div className="px-8 py-5 border-b border-white/10 flex justify-between items-center bg-slate-900/60 backdrop-blur-md relative z-10">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 border border-indigo-500/30">
-            <Bot size={20} />
-          </div>
-          <div>
-            <h3 className="text-base font-medium text-white">Neural Analyst Agent</h3>
-            <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-[0.2em] flex items-center gap-1.5 mt-0.5">
-              Safe AI routing
-            </p>
-          </div>
+    <div className="p-4 md:p-8 space-y-6 relative z-10 h-full flex flex-col max-h-screen">
+      <div className="shrink-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-light tracking-tighter text-white">AI-Commerce Research Assistant</h1>
+          <p className="text-slate-400 mt-1 text-sm">Assistant for explaining ML results, looking up patent records, and supporting forecast/roadmap analysis.</p>
         </div>
+        {isVerified && (
+          <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest shrink-0">
+            <ShieldCheck size={16} />
+            <span>Research Data Grounded</span>
+          </div>
+        )}
       </div>
 
-      {/* Messages Area */}
-      <div ref={scrollRef} role="log" aria-live="polite" className="flex-1 overflow-y-auto p-8 space-y-8 scroll-smooth relative z-10">
-        <AnimatePresence initial={false}>
-          {messages.map((msg) => (
-            <motion.div
-              key={msg.id}
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-              className={`flex gap-4 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
-            >
-              <div className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center border
-                ${msg.role === 'user' ? 'bg-slate-800/80 border-white/10 text-slate-400' : 'bg-indigo-500/20 border-indigo-500/30 text-indigo-400'}`}
-              >
-                {msg.role === 'user' ? <User size={14} /> : <Bot size={14} />}
-              </div>
-              <div className={`flex flex-col gap-2 max-w-[80%] ${msg.role === 'user' ? 'items-end' : ''}`}>
-                <div className={`px-5 py-3.5 rounded-2xl text-sm leading-relaxed backdrop-blur-md border shadow-lg
-                  ${msg.role === 'user' 
-                    ? 'bg-indigo-500 text-white border-indigo-400/50 shadow-indigo-500/20' 
-                    : 'bg-slate-800/60 text-slate-200 border-white/10'}`}
-                >
-                  {msg.content}
-                </div>
+      <div className="flex-1 flex flex-col bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-white/10 overflow-hidden">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6" aria-live="polite" role="log">
+          {messages.map((msg, idx) => (
+            <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[90%] md:max-w-[80%] rounded-2xl p-5 ${
+                msg.role === 'user' 
+                  ? 'bg-indigo-600 text-white rounded-br-none' 
+                  : msg.refused 
+                    ? 'bg-rose-500/10 border border-rose-500/20 text-rose-200 rounded-bl-none'
+                    : 'bg-slate-950 border border-white/5 text-slate-300 rounded-bl-none'
+              }`}>
+                <div className="whitespace-pre-wrap leading-relaxed text-sm md:text-base">{msg.content}</div>
                 
-                {/* Data Provenance Footnote */}
-                {msg.source && (
-                  <div className="flex items-center gap-2 px-2 mt-1">
-                    <Quote size={10} className="text-indigo-400/80" />
-                    <span className="text-[10px] font-mono text-slate-500">
-                      Source: <span className="text-indigo-400/80">{msg.source}</span> {msg.confidence !== undefined && `• Conf: ${(msg.confidence * 100).toFixed(1)}%`}
-                    </span>
+                {msg.role === 'assistant' && msg.tool_calls && msg.tool_calls.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-white/10 space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Sources</p>
+                    <div className="flex flex-wrap gap-2">
+                      {msg.tool_calls.map((tc, tIdx) => (
+                        <div key={tIdx} className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-md border border-indigo-500/30 flex items-center gap-1">
+                            <Database size={12} /> {tc.tool}
+                          </span>
+                          <span className="bg-slate-800 text-slate-400 px-2 py-1 rounded-md border border-white/5 flex items-center gap-1">
+                            <FileText size={12} /> {tc.source_file} ({tc.row_count} rows)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {msg.role === 'assistant' && msg.run && (
+                  <div className="mt-4">
+                    <RunBadge run={msg.run} verified={isVerifiedRun(msg.run, [])} />
                   </div>
                 )}
               </div>
-            </motion.div>
+            </div>
           ))}
           
-          {/* Honest Loading State */}
           {loading && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex gap-4"
-            >
-              <div className="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center">
-                <Loader2 size={14} className="animate-spin" />
+            <div className="flex justify-start">
+              <div className="max-w-[80%] rounded-2xl p-5 bg-slate-950 border border-white/5 rounded-bl-none flex items-center gap-3">
+                <div className="w-5 h-5 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
+                <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Searching and analyzing data...</span>
               </div>
-              <div className="flex flex-col gap-2">
-                <div className="px-5 py-3.5 rounded-2xl bg-slate-800/40 backdrop-blur-md border border-white/5 shadow-lg">
-                  <div className="flex items-center gap-3 text-xs text-indigo-400">
-                    <span className="font-medium animate-pulse">Processing...</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
-      </div>
 
-      {/* Chat Input */}
-      <div className="p-6 bg-slate-900/60 backdrop-blur-xl border-t border-white/10 relative z-10">
-        <form onSubmit={handleSend} className="relative max-w-3xl mx-auto">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            aria-label="Message"
-            placeholder="Query analytical parameters..."
-            className="w-full bg-slate-950/50 border border-white/10 rounded-2xl px-6 py-4 pr-16 text-base text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-colors disabled:opacity-50 shadow-inner placeholder:text-slate-600"
-          />
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="absolute right-2 top-2 bottom-2 w-12 bg-white text-slate-900 rounded-xl transition-[background-color,transform] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-200 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.1)]"
+          {error && (
+            <div className="flex items-center justify-between p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl">
+              <div className="flex items-center gap-2 text-rose-400 text-sm">
+                <AlertTriangle size={18} />
+                <span>{error}</span>
+              </div>
+              <button 
+                onClick={handleRetry} 
+                className="px-4 py-2 bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-widest rounded-lg hover:bg-rose-500/30 transition-colors"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          <div ref={bottomRef} />
+        </div>
+
+        <div className="shrink-0 p-4 md:p-6 bg-slate-950/50 border-t border-white/5">
+          {messages.length === 1 && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => sendMessage(s)}
+                  disabled={loading}
+                  className="px-4 py-2 bg-slate-800/50 hover:bg-slate-700 border border-white/5 rounded-xl text-xs text-slate-300 transition-colors text-left disabled:opacity-50"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+          
+          <form 
+            onSubmit={(e) => { e.preventDefault(); sendMessage(input); }}
+            className="flex items-center gap-3 relative"
           >
-            {loading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-          </button>
-        </form>
+            <label htmlFor="chat-input" className="sr-only">Ask about patents, models, countries, or technology trends...</label>
+            <input
+              id="chat-input"
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={loading}
+              placeholder="Ask about patents, models, countries, or technology trends..."
+              className="flex-1 bg-slate-900 border border-slate-700 rounded-2xl pl-5 pr-14 py-4 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors disabled:opacity-50"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || loading}
+              className="absolute right-2 top-2 bottom-2 aspect-square bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl flex items-center justify-center transition-colors"
+            >
+              <Send size={18} className={input.trim() && !loading ? "ml-1" : ""} />
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

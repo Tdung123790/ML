@@ -5,15 +5,15 @@ import pandas as pd
 from pathlib import Path
 from fastapi.testclient import TestClient
 
-# Ép hệ thống dùng thư mục fixture
+# Force system to use fixture folder
 os.environ["ACTIVE_RUN"] = "fixture"
 
 from main import app, state
 from store import RunStore
 from invariants import check_invariants
-from config import RUNS_DIR
+import config
 
-# Safeguard: gán trước store trong trường hợp lifespan chưa kích hoạt
+# Safeguard: pre-assign store in case lifespan is not triggered
 if state.store is None:
     try:
         state.store = RunStore("fixture")
@@ -47,17 +47,17 @@ def test_api_meta_envelope(client):
     assert kpis["unique_units"] == 303
     
     warnings = data_info["warnings"]
-    assert any("is_demo" in w for w in warnings)
+    assert any(w.get("code") == "IS_DEMO" for w in warnings)
 
 def test_invariants_pass_clean_fixture():
     store = RunStore("fixture")
     failures = check_invariants(store)
-    # Fixture nguyên bản (sạch) phải pass toàn bộ bài kiểm tra khoa học
+    # Original (clean) fixture must pass all scientific integrity tests
     assert len(failures) == 0, f"Expected 0 failures, got: {failures}"
 
 def test_invariants_fail_corrupted_fixture():
-    clean_dir = RUNS_DIR / "fixture"
-    corrupt_dir = RUNS_DIR / "fixture_corrupt"
+    clean_dir = config.RUNS_DIR / "fixture"
+    corrupt_dir = config.RUNS_DIR / "fixture_corrupt"
     
     if corrupt_dir.exists():
         shutil.rmtree(corrupt_dir)
@@ -65,7 +65,7 @@ def test_invariants_fail_corrupted_fixture():
     shutil.copytree(clean_dir, corrupt_dir)
     
     try:
-        # Tấn công dữ liệu: Sửa giá trị TP của R0 thành 999 để phá vỡ tính toán Accuracy & F1
+        # Data attack: Change TP value of R0 to 999 to break Accuracy & F1 calculations
         matrix_path = corrupt_dir / "classifier_locked_confusion_matrix.csv"
         df = pd.read_csv(matrix_path)
         df.loc[0, 'pred_R0'] = 999 
@@ -74,7 +74,7 @@ def test_invariants_fail_corrupted_fixture():
         store = RunStore("fixture_corrupt")
         failures = check_invariants(store)
         
-        # Invariants phải phát hiện được sự bất đồng nhất
+        # Invariants must detect the inconsistency
         assert len(failures) > 0
         codes = [f["code"] for f in failures]
         assert "CLASSIFIER_N_MISMATCH" in codes or "CLASSIFIER_ACC_MISMATCH" in codes

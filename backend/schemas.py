@@ -41,7 +41,7 @@ class KPIs(BaseModel):
 
 class MetaData(BaseModel):
     kpis: KPIs
-    warnings: List[str]
+    warnings: List[Dict[str, str]]
 
 class MetaResponse(Envelope):
     data: MetaData
@@ -114,6 +114,7 @@ class TopicsData(BaseModel):
     year_counts: List[Dict[str, Any]]
     selection_score_nmf: float
     sample_size: int
+    leaderboard: List[Dict[str, Any]] = []
     source_files: List[str]
 
 class TopicsResponse(Envelope):
@@ -123,6 +124,7 @@ class TopicExample(BaseModel):
     canonical_unit_id: str
     publication_year: str
     title: str
+    patent_lookup_url: str = ""
 
 class TopicExamplesData(BaseModel):
     examples: List[TopicExample]
@@ -158,7 +160,7 @@ class PatentDetailResponse(Envelope):
 # --- Models Models ---
 class ModelsSetupData(BaseModel):
     split_sizes: Dict[str, int]
-    codebook: List[Dict[str, str]]
+    codebook: List[Dict[str, Any]]
     coder_metrics: Dict[str, Any]
     label_status: str
     source_files: List[str]
@@ -233,6 +235,8 @@ class ForecastHistoricalData(BaseModel):
 
 class ForecastBacktestData(BaseModel):
     domains: List[Dict[str, Any]]
+    metrics: Dict[str, float]
+    explanation: str
     source_file: str
 
 class ForecastResponse(Envelope):
