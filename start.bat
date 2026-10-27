@@ -1,3 +1,4 @@
+REPLACE WHOLE FILE
 @echo off
 echo ==========================================
 echo KHOI DONG HE THONG AI-COMMERCE
@@ -12,7 +13,7 @@ if not exist "venv\Scripts\activate.bat" (
 )
 call venv\Scripts\activate.bat
 echo Cai dat thu vien Python (neu chua co)...
-pip install fastapi uvicorn scikit-learn pandas joblib google-cloud-bigquery langchain openai
+pip install -r requirements.txt
 echo Khoi dong FastAPI (Port 8000)...
 start "FastAPI Backend" cmd /c "venv\Scripts\activate.bat && uvicorn main:app --reload --port 8000"
 cd ..

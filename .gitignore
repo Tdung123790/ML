@@ -43,17 +43,9 @@ ENV/
 # ===================================================
 # 3. DỮ LIỆU & MODEL NẶNG (ML DATA & ARTIFACTS)
 # ===================================================
-# Tránh đẩy file CSV/Parquet hàng trăm MB và model .joblib
-backend/data/*.csv
-backend/data/*.parquet
-backend/models/*.joblib
-backend/models/*.pkl
-backend/models/*.h5
-backend/models/*.onnx
-
-# Giữ lại thư mục rỗng trên git nếu cần
-!backend/data/.gitkeep
-!backend/models/.gitkeep
+backend/data/
+*.sqlite
+*.joblib
 
 # ===================================================
 # 4. FRONTEND (NODE.JS & NEXT.JS)
@@ -83,7 +75,7 @@ yarn-error.log*
 pnpm-debug.log*
 repomix-output*.xml
 setup_codebase.py
-
+.pytest_cache/
 # ===================================================
 # 6. HỆ ĐIỀU HÀNH & EDITOR CÁ NHÂN
 # ===================================================
@@ -93,9 +85,15 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
-data/patent_master.csv
-data/raw/AI_ECOMMERCE_PATENTS-20261025T082811Z-1-001.zip
 fix_ripgrep.bat
 .clinerules
 fix_batch_a.js
-.clinerules
+PRODUCT.md
+start-proxy.bat
+historical.csv
+download
+run_samples.txt
+req.json
+chat.json
+data/patent_master.csv
+data/raw/AI_ECOMMERCE_PATENTS-20261025T082811Z-1-001.zip

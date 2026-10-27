@@ -8,8 +8,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ML Research Lab | Antigravity",
-  description: "Advanced ML Research Analytics Platform",
+  title: "Commerce TechRadar | AI-Commerce Patent Intelligence",
+  description: "AI-Commerce Patent Intelligence & Technology Forecasting",
 };
 
 export default function RootLayout({

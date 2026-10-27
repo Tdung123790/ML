@@ -1,7 +1,8 @@
-fastapi
-uvicorn
-pandas
-scikit-learn
-joblib
-google-cloud-bigquery
-python-multipart
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pandas>=2.2.2
+scikit-learn>=1.5.0
+joblib>=1.4.0
+python-multipart>=0.0.9
+pytest>=8.2.0
+httpx>=0.27.0
