@@ -381,9 +381,9 @@ export default function Globe3D() {
         </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row flex-1 gap-6 min-h-[600px]">
+      <div className="flex flex-col lg:flex-row flex-1 gap-6 min-h-[680px]">
         <div className="lg:w-3/5 flex flex-col gap-4">
-          <div className="flex-1 bg-slate-900/40 rounded-[2.5rem] border border-white/10 relative overflow-hidden flex flex-col">
+          <div className="h-[580px] shrink-0 bg-slate-900/40 rounded-[2.5rem] border border-white/10 relative overflow-hidden flex flex-col">
             <div className="absolute top-6 left-6 z-10 pointer-events-none">
               <h2 className="text-xl font-medium text-white flex items-center gap-2">
                 <Globe size={24} className="text-emerald-400" /> Global Patent Atlas
@@ -446,12 +446,12 @@ export default function Globe3D() {
             </div>
           </div>
 
-          <div className="bg-slate-900/40 rounded-2xl border border-white/10 p-4 max-h-[250px] flex flex-col">
-             <h3 className="text-sm font-bold text-slate-300 mb-3 flex items-center justify-between">
+          <div className="h-[180px] shrink-0 bg-slate-900/40 rounded-2xl border border-white/10 p-4 flex flex-col">
+             <h3 className="text-sm font-bold text-slate-300 mb-2 flex items-center justify-between">
                <span>Country Data List (2D Fallback)</span>
                <span className="text-xs font-normal text-slate-500">Keyboard accessible</span>
              </h3>
-             <div className="flex-1 overflow-auto border border-white/5 rounded-lg bg-slate-950 p-2 grid grid-cols-2 md:grid-cols-3 gap-2">
+             <div className="flex-1 min-h-0 overflow-y-auto border border-white/5 rounded-lg bg-slate-950 p-2 grid grid-cols-2 md:grid-cols-3 gap-2">
                {countries.map((c: AtlasCountryItem) => {
                  const isSel = selectedIsos.includes(c.country);
                  return (
