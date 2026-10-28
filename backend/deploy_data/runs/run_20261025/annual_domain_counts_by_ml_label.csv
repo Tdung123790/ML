@@ -1,0 +1,385 @@
+scope,period,year,domain,n_patents
+ALL_MASTER,FY,2015,Recommendation & Personalization,509
+ALL_MASTER,FY,2016,Recommendation & Personalization,503
+ALL_MASTER,FY,2017,Recommendation & Personalization,525
+ALL_MASTER,FY,2018,Recommendation & Personalization,560
+ALL_MASTER,FY,2019,Recommendation & Personalization,653
+ALL_MASTER,FY,2020,Recommendation & Personalization,716
+ALL_MASTER,FY,2021,Recommendation & Personalization,903
+ALL_MASTER,FY,2022,Recommendation & Personalization,875
+ALL_MASTER,FY,2023,Recommendation & Personalization,902
+ALL_MASTER,FY,2024,Recommendation & Personalization,870
+ALL_MASTER,FY,2025,Recommendation & Personalization,934
+ALL_MASTER,FY,2026,Recommendation & Personalization,465
+ALL_MASTER,FY,2015,Pricing & Promotions,397
+ALL_MASTER,FY,2016,Pricing & Promotions,304
+ALL_MASTER,FY,2017,Pricing & Promotions,300
+ALL_MASTER,FY,2018,Pricing & Promotions,303
+ALL_MASTER,FY,2019,Pricing & Promotions,329
+ALL_MASTER,FY,2020,Pricing & Promotions,347
+ALL_MASTER,FY,2021,Pricing & Promotions,388
+ALL_MASTER,FY,2022,Pricing & Promotions,389
+ALL_MASTER,FY,2023,Pricing & Promotions,323
+ALL_MASTER,FY,2024,Pricing & Promotions,257
+ALL_MASTER,FY,2025,Pricing & Promotions,216
+ALL_MASTER,FY,2026,Pricing & Promotions,104
+ALL_MASTER,FY,2015,Search & Discovery,516
+ALL_MASTER,FY,2016,Search & Discovery,546
+ALL_MASTER,FY,2017,Search & Discovery,594
+ALL_MASTER,FY,2018,Search & Discovery,564
+ALL_MASTER,FY,2019,Search & Discovery,500
+ALL_MASTER,FY,2020,Search & Discovery,471
+ALL_MASTER,FY,2021,Search & Discovery,559
+ALL_MASTER,FY,2022,Search & Discovery,570
+ALL_MASTER,FY,2023,Search & Discovery,505
+ALL_MASTER,FY,2024,Search & Discovery,471
+ALL_MASTER,FY,2025,Search & Discovery,496
+ALL_MASTER,FY,2026,Search & Discovery,318
+ALL_MASTER,FY,2015,Generative & Conversational AI,21
+ALL_MASTER,FY,2016,Generative & Conversational AI,24
+ALL_MASTER,FY,2017,Generative & Conversational AI,25
+ALL_MASTER,FY,2018,Generative & Conversational AI,40
+ALL_MASTER,FY,2019,Generative & Conversational AI,69
+ALL_MASTER,FY,2020,Generative & Conversational AI,103
+ALL_MASTER,FY,2021,Generative & Conversational AI,109
+ALL_MASTER,FY,2022,Generative & Conversational AI,127
+ALL_MASTER,FY,2023,Generative & Conversational AI,112
+ALL_MASTER,FY,2024,Generative & Conversational AI,314
+ALL_MASTER,FY,2025,Generative & Conversational AI,705
+ALL_MASTER,FY,2026,Generative & Conversational AI,578
+ALL_MASTER,FY,2015,"Trust, Fraud & Payments",2018
+ALL_MASTER,FY,2016,"Trust, Fraud & Payments",2079
+ALL_MASTER,FY,2017,"Trust, Fraud & Payments",2069
+ALL_MASTER,FY,2018,"Trust, Fraud & Payments",1958
+ALL_MASTER,FY,2019,"Trust, Fraud & Payments",2145
+ALL_MASTER,FY,2020,"Trust, Fraud & Payments",2163
+ALL_MASTER,FY,2021,"Trust, Fraud & Payments",2202
+ALL_MASTER,FY,2022,"Trust, Fraud & Payments",2117
+ALL_MASTER,FY,2023,"Trust, Fraud & Payments",1871
+ALL_MASTER,FY,2024,"Trust, Fraud & Payments",1619
+ALL_MASTER,FY,2025,"Trust, Fraud & Payments",1468
+ALL_MASTER,FY,2026,"Trust, Fraud & Payments",926
+ALL_MASTER,FY,2015,Intelligent Logistics & Inventory,720
+ALL_MASTER,FY,2016,Intelligent Logistics & Inventory,771
+ALL_MASTER,FY,2017,Intelligent Logistics & Inventory,767
+ALL_MASTER,FY,2018,Intelligent Logistics & Inventory,847
+ALL_MASTER,FY,2019,Intelligent Logistics & Inventory,1040
+ALL_MASTER,FY,2020,Intelligent Logistics & Inventory,1005
+ALL_MASTER,FY,2021,Intelligent Logistics & Inventory,1130
+ALL_MASTER,FY,2022,Intelligent Logistics & Inventory,1110
+ALL_MASTER,FY,2023,Intelligent Logistics & Inventory,978
+ALL_MASTER,FY,2024,Intelligent Logistics & Inventory,746
+ALL_MASTER,FY,2025,Intelligent Logistics & Inventory,757
+ALL_MASTER,FY,2026,Intelligent Logistics & Inventory,431
+ALL_MASTER,FY,2015,Immersive & Virtual Commerce,84
+ALL_MASTER,FY,2016,Immersive & Virtual Commerce,55
+ALL_MASTER,FY,2017,Immersive & Virtual Commerce,71
+ALL_MASTER,FY,2018,Immersive & Virtual Commerce,93
+ALL_MASTER,FY,2019,Immersive & Virtual Commerce,169
+ALL_MASTER,FY,2020,Immersive & Virtual Commerce,162
+ALL_MASTER,FY,2021,Immersive & Virtual Commerce,164
+ALL_MASTER,FY,2022,Immersive & Virtual Commerce,175
+ALL_MASTER,FY,2023,Immersive & Virtual Commerce,188
+ALL_MASTER,FY,2024,Immersive & Virtual Commerce,171
+ALL_MASTER,FY,2025,Immersive & Virtual Commerce,129
+ALL_MASTER,FY,2026,Immersive & Virtual Commerce,83
+ALL_MASTER,FY,2015,Marketing & Customer Analytics,464
+ALL_MASTER,FY,2016,Marketing & Customer Analytics,375
+ALL_MASTER,FY,2017,Marketing & Customer Analytics,304
+ALL_MASTER,FY,2018,Marketing & Customer Analytics,276
+ALL_MASTER,FY,2019,Marketing & Customer Analytics,291
+ALL_MASTER,FY,2020,Marketing & Customer Analytics,273
+ALL_MASTER,FY,2021,Marketing & Customer Analytics,293
+ALL_MASTER,FY,2022,Marketing & Customer Analytics,297
+ALL_MASTER,FY,2023,Marketing & Customer Analytics,233
+ALL_MASTER,FY,2024,Marketing & Customer Analytics,201
+ALL_MASTER,FY,2025,Marketing & Customer Analytics,209
+ALL_MASTER,FY,2026,Marketing & Customer Analytics,112
+ALL_MASTER,JAN_AUG,2015,Recommendation & Personalization,331
+ALL_MASTER,JAN_AUG,2016,Recommendation & Personalization,328
+ALL_MASTER,JAN_AUG,2017,Recommendation & Personalization,361
+ALL_MASTER,JAN_AUG,2018,Recommendation & Personalization,373
+ALL_MASTER,JAN_AUG,2019,Recommendation & Personalization,426
+ALL_MASTER,JAN_AUG,2020,Recommendation & Personalization,435
+ALL_MASTER,JAN_AUG,2021,Recommendation & Personalization,597
+ALL_MASTER,JAN_AUG,2022,Recommendation & Personalization,601
+ALL_MASTER,JAN_AUG,2023,Recommendation & Personalization,592
+ALL_MASTER,JAN_AUG,2024,Recommendation & Personalization,558
+ALL_MASTER,JAN_AUG,2025,Recommendation & Personalization,649
+ALL_MASTER,JAN_AUG,2026,Recommendation & Personalization,465
+ALL_MASTER,JAN_AUG,2015,Pricing & Promotions,266
+ALL_MASTER,JAN_AUG,2016,Pricing & Promotions,195
+ALL_MASTER,JAN_AUG,2017,Pricing & Promotions,213
+ALL_MASTER,JAN_AUG,2018,Pricing & Promotions,196
+ALL_MASTER,JAN_AUG,2019,Pricing & Promotions,220
+ALL_MASTER,JAN_AUG,2020,Pricing & Promotions,223
+ALL_MASTER,JAN_AUG,2021,Pricing & Promotions,243
+ALL_MASTER,JAN_AUG,2022,Pricing & Promotions,265
+ALL_MASTER,JAN_AUG,2023,Pricing & Promotions,227
+ALL_MASTER,JAN_AUG,2024,Pricing & Promotions,180
+ALL_MASTER,JAN_AUG,2025,Pricing & Promotions,151
+ALL_MASTER,JAN_AUG,2026,Pricing & Promotions,104
+ALL_MASTER,JAN_AUG,2015,Search & Discovery,342
+ALL_MASTER,JAN_AUG,2016,Search & Discovery,349
+ALL_MASTER,JAN_AUG,2017,Search & Discovery,426
+ALL_MASTER,JAN_AUG,2018,Search & Discovery,399
+ALL_MASTER,JAN_AUG,2019,Search & Discovery,333
+ALL_MASTER,JAN_AUG,2020,Search & Discovery,333
+ALL_MASTER,JAN_AUG,2021,Search & Discovery,369
+ALL_MASTER,JAN_AUG,2022,Search & Discovery,370
+ALL_MASTER,JAN_AUG,2023,Search & Discovery,324
+ALL_MASTER,JAN_AUG,2024,Search & Discovery,290
+ALL_MASTER,JAN_AUG,2025,Search & Discovery,345
+ALL_MASTER,JAN_AUG,2026,Search & Discovery,318
+ALL_MASTER,JAN_AUG,2015,Generative & Conversational AI,15
+ALL_MASTER,JAN_AUG,2016,Generative & Conversational AI,16
+ALL_MASTER,JAN_AUG,2017,Generative & Conversational AI,20
+ALL_MASTER,JAN_AUG,2018,Generative & Conversational AI,24
+ALL_MASTER,JAN_AUG,2019,Generative & Conversational AI,47
+ALL_MASTER,JAN_AUG,2020,Generative & Conversational AI,67
+ALL_MASTER,JAN_AUG,2021,Generative & Conversational AI,72
+ALL_MASTER,JAN_AUG,2022,Generative & Conversational AI,88
+ALL_MASTER,JAN_AUG,2023,Generative & Conversational AI,61
+ALL_MASTER,JAN_AUG,2024,Generative & Conversational AI,155
+ALL_MASTER,JAN_AUG,2025,Generative & Conversational AI,492
+ALL_MASTER,JAN_AUG,2026,Generative & Conversational AI,578
+ALL_MASTER,JAN_AUG,2015,"Trust, Fraud & Payments",1316
+ALL_MASTER,JAN_AUG,2016,"Trust, Fraud & Payments",1294
+ALL_MASTER,JAN_AUG,2017,"Trust, Fraud & Payments",1410
+ALL_MASTER,JAN_AUG,2018,"Trust, Fraud & Payments",1330
+ALL_MASTER,JAN_AUG,2019,"Trust, Fraud & Payments",1298
+ALL_MASTER,JAN_AUG,2020,"Trust, Fraud & Payments",1476
+ALL_MASTER,JAN_AUG,2021,"Trust, Fraud & Payments",1451
+ALL_MASTER,JAN_AUG,2022,"Trust, Fraud & Payments",1422
+ALL_MASTER,JAN_AUG,2023,"Trust, Fraud & Payments",1239
+ALL_MASTER,JAN_AUG,2024,"Trust, Fraud & Payments",1115
+ALL_MASTER,JAN_AUG,2025,"Trust, Fraud & Payments",1049
+ALL_MASTER,JAN_AUG,2026,"Trust, Fraud & Payments",926
+ALL_MASTER,JAN_AUG,2015,Intelligent Logistics & Inventory,488
+ALL_MASTER,JAN_AUG,2016,Intelligent Logistics & Inventory,518
+ALL_MASTER,JAN_AUG,2017,Intelligent Logistics & Inventory,540
+ALL_MASTER,JAN_AUG,2018,Intelligent Logistics & Inventory,557
+ALL_MASTER,JAN_AUG,2019,Intelligent Logistics & Inventory,700
+ALL_MASTER,JAN_AUG,2020,Intelligent Logistics & Inventory,630
+ALL_MASTER,JAN_AUG,2021,Intelligent Logistics & Inventory,719
+ALL_MASTER,JAN_AUG,2022,Intelligent Logistics & Inventory,762
+ALL_MASTER,JAN_AUG,2023,Intelligent Logistics & Inventory,648
+ALL_MASTER,JAN_AUG,2024,Intelligent Logistics & Inventory,535
+ALL_MASTER,JAN_AUG,2025,Intelligent Logistics & Inventory,531
+ALL_MASTER,JAN_AUG,2026,Intelligent Logistics & Inventory,431
+ALL_MASTER,JAN_AUG,2015,Immersive & Virtual Commerce,38
+ALL_MASTER,JAN_AUG,2016,Immersive & Virtual Commerce,37
+ALL_MASTER,JAN_AUG,2017,Immersive & Virtual Commerce,37
+ALL_MASTER,JAN_AUG,2018,Immersive & Virtual Commerce,66
+ALL_MASTER,JAN_AUG,2019,Immersive & Virtual Commerce,120
+ALL_MASTER,JAN_AUG,2020,Immersive & Virtual Commerce,109
+ALL_MASTER,JAN_AUG,2021,Immersive & Virtual Commerce,112
+ALL_MASTER,JAN_AUG,2022,Immersive & Virtual Commerce,115
+ALL_MASTER,JAN_AUG,2023,Immersive & Virtual Commerce,127
+ALL_MASTER,JAN_AUG,2024,Immersive & Virtual Commerce,130
+ALL_MASTER,JAN_AUG,2025,Immersive & Virtual Commerce,91
+ALL_MASTER,JAN_AUG,2026,Immersive & Virtual Commerce,83
+ALL_MASTER,JAN_AUG,2015,Marketing & Customer Analytics,314
+ALL_MASTER,JAN_AUG,2016,Marketing & Customer Analytics,271
+ALL_MASTER,JAN_AUG,2017,Marketing & Customer Analytics,212
+ALL_MASTER,JAN_AUG,2018,Marketing & Customer Analytics,196
+ALL_MASTER,JAN_AUG,2019,Marketing & Customer Analytics,172
+ALL_MASTER,JAN_AUG,2020,Marketing & Customer Analytics,169
+ALL_MASTER,JAN_AUG,2021,Marketing & Customer Analytics,185
+ALL_MASTER,JAN_AUG,2022,Marketing & Customer Analytics,205
+ALL_MASTER,JAN_AUG,2023,Marketing & Customer Analytics,162
+ALL_MASTER,JAN_AUG,2024,Marketing & Customer Analytics,141
+ALL_MASTER,JAN_AUG,2025,Marketing & Customer Analytics,151
+ALL_MASTER,JAN_AUG,2026,Marketing & Customer Analytics,112
+ML_PRED_R2,FY,2015,Recommendation & Personalization,16
+ML_PRED_R2,FY,2016,Recommendation & Personalization,16
+ML_PRED_R2,FY,2017,Recommendation & Personalization,28
+ML_PRED_R2,FY,2018,Recommendation & Personalization,79
+ML_PRED_R2,FY,2019,Recommendation & Personalization,87
+ML_PRED_R2,FY,2020,Recommendation & Personalization,116
+ML_PRED_R2,FY,2021,Recommendation & Personalization,170
+ML_PRED_R2,FY,2022,Recommendation & Personalization,171
+ML_PRED_R2,FY,2023,Recommendation & Personalization,220
+ML_PRED_R2,FY,2024,Recommendation & Personalization,254
+ML_PRED_R2,FY,2025,Recommendation & Personalization,251
+ML_PRED_R2,FY,2026,Recommendation & Personalization,95
+ML_PRED_R2,FY,2015,Pricing & Promotions,3
+ML_PRED_R2,FY,2016,Pricing & Promotions,4
+ML_PRED_R2,FY,2017,Pricing & Promotions,5
+ML_PRED_R2,FY,2018,Pricing & Promotions,19
+ML_PRED_R2,FY,2019,Pricing & Promotions,21
+ML_PRED_R2,FY,2020,Pricing & Promotions,25
+ML_PRED_R2,FY,2021,Pricing & Promotions,36
+ML_PRED_R2,FY,2022,Pricing & Promotions,48
+ML_PRED_R2,FY,2023,Pricing & Promotions,42
+ML_PRED_R2,FY,2024,Pricing & Promotions,34
+ML_PRED_R2,FY,2025,Pricing & Promotions,56
+ML_PRED_R2,FY,2026,Pricing & Promotions,29
+ML_PRED_R2,FY,2015,Search & Discovery,10
+ML_PRED_R2,FY,2016,Search & Discovery,9
+ML_PRED_R2,FY,2017,Search & Discovery,12
+ML_PRED_R2,FY,2018,Search & Discovery,25
+ML_PRED_R2,FY,2019,Search & Discovery,28
+ML_PRED_R2,FY,2020,Search & Discovery,42
+ML_PRED_R2,FY,2021,Search & Discovery,66
+ML_PRED_R2,FY,2022,Search & Discovery,89
+ML_PRED_R2,FY,2023,Search & Discovery,75
+ML_PRED_R2,FY,2024,Search & Discovery,99
+ML_PRED_R2,FY,2025,Search & Discovery,102
+ML_PRED_R2,FY,2026,Search & Discovery,53
+ML_PRED_R2,FY,2015,Generative & Conversational AI,0
+ML_PRED_R2,FY,2016,Generative & Conversational AI,1
+ML_PRED_R2,FY,2017,Generative & Conversational AI,2
+ML_PRED_R2,FY,2018,Generative & Conversational AI,5
+ML_PRED_R2,FY,2019,Generative & Conversational AI,5
+ML_PRED_R2,FY,2020,Generative & Conversational AI,7
+ML_PRED_R2,FY,2021,Generative & Conversational AI,17
+ML_PRED_R2,FY,2022,Generative & Conversational AI,15
+ML_PRED_R2,FY,2023,Generative & Conversational AI,19
+ML_PRED_R2,FY,2024,Generative & Conversational AI,90
+ML_PRED_R2,FY,2025,Generative & Conversational AI,181
+ML_PRED_R2,FY,2026,Generative & Conversational AI,119
+ML_PRED_R2,FY,2015,"Trust, Fraud & Payments",10
+ML_PRED_R2,FY,2016,"Trust, Fraud & Payments",2
+ML_PRED_R2,FY,2017,"Trust, Fraud & Payments",11
+ML_PRED_R2,FY,2018,"Trust, Fraud & Payments",20
+ML_PRED_R2,FY,2019,"Trust, Fraud & Payments",22
+ML_PRED_R2,FY,2020,"Trust, Fraud & Payments",46
+ML_PRED_R2,FY,2021,"Trust, Fraud & Payments",64
+ML_PRED_R2,FY,2022,"Trust, Fraud & Payments",97
+ML_PRED_R2,FY,2023,"Trust, Fraud & Payments",111
+ML_PRED_R2,FY,2024,"Trust, Fraud & Payments",93
+ML_PRED_R2,FY,2025,"Trust, Fraud & Payments",127
+ML_PRED_R2,FY,2026,"Trust, Fraud & Payments",69
+ML_PRED_R2,FY,2015,Intelligent Logistics & Inventory,4
+ML_PRED_R2,FY,2016,Intelligent Logistics & Inventory,8
+ML_PRED_R2,FY,2017,Intelligent Logistics & Inventory,6
+ML_PRED_R2,FY,2018,Intelligent Logistics & Inventory,24
+ML_PRED_R2,FY,2019,Intelligent Logistics & Inventory,28
+ML_PRED_R2,FY,2020,Intelligent Logistics & Inventory,31
+ML_PRED_R2,FY,2021,Intelligent Logistics & Inventory,66
+ML_PRED_R2,FY,2022,Intelligent Logistics & Inventory,85
+ML_PRED_R2,FY,2023,Intelligent Logistics & Inventory,87
+ML_PRED_R2,FY,2024,Intelligent Logistics & Inventory,83
+ML_PRED_R2,FY,2025,Intelligent Logistics & Inventory,131
+ML_PRED_R2,FY,2026,Intelligent Logistics & Inventory,62
+ML_PRED_R2,FY,2015,Immersive & Virtual Commerce,1
+ML_PRED_R2,FY,2016,Immersive & Virtual Commerce,0
+ML_PRED_R2,FY,2017,Immersive & Virtual Commerce,1
+ML_PRED_R2,FY,2018,Immersive & Virtual Commerce,2
+ML_PRED_R2,FY,2019,Immersive & Virtual Commerce,5
+ML_PRED_R2,FY,2020,Immersive & Virtual Commerce,4
+ML_PRED_R2,FY,2021,Immersive & Virtual Commerce,2
+ML_PRED_R2,FY,2022,Immersive & Virtual Commerce,9
+ML_PRED_R2,FY,2023,Immersive & Virtual Commerce,4
+ML_PRED_R2,FY,2024,Immersive & Virtual Commerce,8
+ML_PRED_R2,FY,2025,Immersive & Virtual Commerce,10
+ML_PRED_R2,FY,2026,Immersive & Virtual Commerce,8
+ML_PRED_R2,FY,2015,Marketing & Customer Analytics,8
+ML_PRED_R2,FY,2016,Marketing & Customer Analytics,5
+ML_PRED_R2,FY,2017,Marketing & Customer Analytics,4
+ML_PRED_R2,FY,2018,Marketing & Customer Analytics,10
+ML_PRED_R2,FY,2019,Marketing & Customer Analytics,16
+ML_PRED_R2,FY,2020,Marketing & Customer Analytics,9
+ML_PRED_R2,FY,2021,Marketing & Customer Analytics,24
+ML_PRED_R2,FY,2022,Marketing & Customer Analytics,33
+ML_PRED_R2,FY,2023,Marketing & Customer Analytics,27
+ML_PRED_R2,FY,2024,Marketing & Customer Analytics,44
+ML_PRED_R2,FY,2025,Marketing & Customer Analytics,47
+ML_PRED_R2,FY,2026,Marketing & Customer Analytics,30
+ML_PRED_R2,JAN_AUG,2015,Recommendation & Personalization,12
+ML_PRED_R2,JAN_AUG,2016,Recommendation & Personalization,6
+ML_PRED_R2,JAN_AUG,2017,Recommendation & Personalization,19
+ML_PRED_R2,JAN_AUG,2018,Recommendation & Personalization,45
+ML_PRED_R2,JAN_AUG,2019,Recommendation & Personalization,49
+ML_PRED_R2,JAN_AUG,2020,Recommendation & Personalization,68
+ML_PRED_R2,JAN_AUG,2021,Recommendation & Personalization,107
+ML_PRED_R2,JAN_AUG,2022,Recommendation & Personalization,119
+ML_PRED_R2,JAN_AUG,2023,Recommendation & Personalization,139
+ML_PRED_R2,JAN_AUG,2024,Recommendation & Personalization,161
+ML_PRED_R2,JAN_AUG,2025,Recommendation & Personalization,176
+ML_PRED_R2,JAN_AUG,2026,Recommendation & Personalization,95
+ML_PRED_R2,JAN_AUG,2015,Pricing & Promotions,1
+ML_PRED_R2,JAN_AUG,2016,Pricing & Promotions,3
+ML_PRED_R2,JAN_AUG,2017,Pricing & Promotions,4
+ML_PRED_R2,JAN_AUG,2018,Pricing & Promotions,8
+ML_PRED_R2,JAN_AUG,2019,Pricing & Promotions,7
+ML_PRED_R2,JAN_AUG,2020,Pricing & Promotions,10
+ML_PRED_R2,JAN_AUG,2021,Pricing & Promotions,21
+ML_PRED_R2,JAN_AUG,2022,Pricing & Promotions,32
+ML_PRED_R2,JAN_AUG,2023,Pricing & Promotions,26
+ML_PRED_R2,JAN_AUG,2024,Pricing & Promotions,25
+ML_PRED_R2,JAN_AUG,2025,Pricing & Promotions,37
+ML_PRED_R2,JAN_AUG,2026,Pricing & Promotions,29
+ML_PRED_R2,JAN_AUG,2015,Search & Discovery,7
+ML_PRED_R2,JAN_AUG,2016,Search & Discovery,7
+ML_PRED_R2,JAN_AUG,2017,Search & Discovery,6
+ML_PRED_R2,JAN_AUG,2018,Search & Discovery,20
+ML_PRED_R2,JAN_AUG,2019,Search & Discovery,19
+ML_PRED_R2,JAN_AUG,2020,Search & Discovery,30
+ML_PRED_R2,JAN_AUG,2021,Search & Discovery,40
+ML_PRED_R2,JAN_AUG,2022,Search & Discovery,47
+ML_PRED_R2,JAN_AUG,2023,Search & Discovery,50
+ML_PRED_R2,JAN_AUG,2024,Search & Discovery,40
+ML_PRED_R2,JAN_AUG,2025,Search & Discovery,75
+ML_PRED_R2,JAN_AUG,2026,Search & Discovery,53
+ML_PRED_R2,JAN_AUG,2015,Generative & Conversational AI,0
+ML_PRED_R2,JAN_AUG,2016,Generative & Conversational AI,1
+ML_PRED_R2,JAN_AUG,2017,Generative & Conversational AI,2
+ML_PRED_R2,JAN_AUG,2018,Generative & Conversational AI,2
+ML_PRED_R2,JAN_AUG,2019,Generative & Conversational AI,1
+ML_PRED_R2,JAN_AUG,2020,Generative & Conversational AI,1
+ML_PRED_R2,JAN_AUG,2021,Generative & Conversational AI,9
+ML_PRED_R2,JAN_AUG,2022,Generative & Conversational AI,10
+ML_PRED_R2,JAN_AUG,2023,Generative & Conversational AI,10
+ML_PRED_R2,JAN_AUG,2024,Generative & Conversational AI,42
+ML_PRED_R2,JAN_AUG,2025,Generative & Conversational AI,131
+ML_PRED_R2,JAN_AUG,2026,Generative & Conversational AI,119
+ML_PRED_R2,JAN_AUG,2015,"Trust, Fraud & Payments",8
+ML_PRED_R2,JAN_AUG,2016,"Trust, Fraud & Payments",1
+ML_PRED_R2,JAN_AUG,2017,"Trust, Fraud & Payments",7
+ML_PRED_R2,JAN_AUG,2018,"Trust, Fraud & Payments",11
+ML_PRED_R2,JAN_AUG,2019,"Trust, Fraud & Payments",11
+ML_PRED_R2,JAN_AUG,2020,"Trust, Fraud & Payments",31
+ML_PRED_R2,JAN_AUG,2021,"Trust, Fraud & Payments",35
+ML_PRED_R2,JAN_AUG,2022,"Trust, Fraud & Payments",56
+ML_PRED_R2,JAN_AUG,2023,"Trust, Fraud & Payments",71
+ML_PRED_R2,JAN_AUG,2024,"Trust, Fraud & Payments",64
+ML_PRED_R2,JAN_AUG,2025,"Trust, Fraud & Payments",85
+ML_PRED_R2,JAN_AUG,2026,"Trust, Fraud & Payments",69
+ML_PRED_R2,JAN_AUG,2015,Intelligent Logistics & Inventory,4
+ML_PRED_R2,JAN_AUG,2016,Intelligent Logistics & Inventory,4
+ML_PRED_R2,JAN_AUG,2017,Intelligent Logistics & Inventory,2
+ML_PRED_R2,JAN_AUG,2018,Intelligent Logistics & Inventory,18
+ML_PRED_R2,JAN_AUG,2019,Intelligent Logistics & Inventory,20
+ML_PRED_R2,JAN_AUG,2020,Intelligent Logistics & Inventory,20
+ML_PRED_R2,JAN_AUG,2021,Intelligent Logistics & Inventory,41
+ML_PRED_R2,JAN_AUG,2022,Intelligent Logistics & Inventory,52
+ML_PRED_R2,JAN_AUG,2023,Intelligent Logistics & Inventory,49
+ML_PRED_R2,JAN_AUG,2024,Intelligent Logistics & Inventory,51
+ML_PRED_R2,JAN_AUG,2025,Intelligent Logistics & Inventory,84
+ML_PRED_R2,JAN_AUG,2026,Intelligent Logistics & Inventory,62
+ML_PRED_R2,JAN_AUG,2015,Immersive & Virtual Commerce,1
+ML_PRED_R2,JAN_AUG,2016,Immersive & Virtual Commerce,0
+ML_PRED_R2,JAN_AUG,2017,Immersive & Virtual Commerce,0
+ML_PRED_R2,JAN_AUG,2018,Immersive & Virtual Commerce,2
+ML_PRED_R2,JAN_AUG,2019,Immersive & Virtual Commerce,4
+ML_PRED_R2,JAN_AUG,2020,Immersive & Virtual Commerce,2
+ML_PRED_R2,JAN_AUG,2021,Immersive & Virtual Commerce,1
+ML_PRED_R2,JAN_AUG,2022,Immersive & Virtual Commerce,6
+ML_PRED_R2,JAN_AUG,2023,Immersive & Virtual Commerce,2
+ML_PRED_R2,JAN_AUG,2024,Immersive & Virtual Commerce,6
+ML_PRED_R2,JAN_AUG,2025,Immersive & Virtual Commerce,5
+ML_PRED_R2,JAN_AUG,2026,Immersive & Virtual Commerce,8
+ML_PRED_R2,JAN_AUG,2015,Marketing & Customer Analytics,5
+ML_PRED_R2,JAN_AUG,2016,Marketing & Customer Analytics,2
+ML_PRED_R2,JAN_AUG,2017,Marketing & Customer Analytics,3
+ML_PRED_R2,JAN_AUG,2018,Marketing & Customer Analytics,7
+ML_PRED_R2,JAN_AUG,2019,Marketing & Customer Analytics,7
+ML_PRED_R2,JAN_AUG,2020,Marketing & Customer Analytics,6
+ML_PRED_R2,JAN_AUG,2021,Marketing & Customer Analytics,16
+ML_PRED_R2,JAN_AUG,2022,Marketing & Customer Analytics,21
+ML_PRED_R2,JAN_AUG,2023,Marketing & Customer Analytics,17
+ML_PRED_R2,JAN_AUG,2024,Marketing & Customer Analytics,30
+ML_PRED_R2,JAN_AUG,2025,Marketing & Customer Analytics,35
+ML_PRED_R2,JAN_AUG,2026,Marketing & Customer Analytics,30

@@ -1,0 +1,9 @@
+﻿technology,priority_score,patents_2025,ratio_2025_to_2022,roadmap_phase,source
+Generative & Conversational AI,0.925,181,11.375,2027 validate,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Recommendation & Personalization,0.9,251,1.4651162790697674,2027 validate,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Intelligent Logistics & Inventory,0.8,131,1.5348837209302326,2027 validate,"ML-predicted R2; relative rankings, not market adoption forecasts"
+"Trust, Fraud & Payments",0.575,127,1.3061224489795917,2028 pilot,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Search & Discovery,0.4,102,1.1444444444444444,2028 pilot,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Marketing & Customer Analytics,0.4,47,1.411764705882353,2028 pilot,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Pricing & Promotions,0.375,56,1.163265306122449,2029-2030 monitor,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Immersive & Virtual Commerce,0.125,10,1.1,2029-2030 monitor,"ML-predicted R2; relative rankings, not market adoption forecasts"

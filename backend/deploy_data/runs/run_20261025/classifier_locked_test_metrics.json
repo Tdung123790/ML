@@ -1,0 +1,9 @@
+{
+  "selected_classifier": "SGD Logistic",
+  "selected_configuration": "word_1_2_stronger",
+  "n_train_through_2023": 603,
+  "n_test_from_2024": 303,
+  "test_accuracy": 0.6798679867986799,
+  "test_macro_F1": 0.6036570425111303,
+  "training_policy": "Only agreed coder labels; no adjudication; 2024+ holdout never used to select model"
+}

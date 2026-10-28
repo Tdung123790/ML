@@ -1,0 +1,29 @@
+{
+  "source_sha256": {
+    "WIPO": "2bd9d3e1c669e09c1bdbc0b1d4a7e3b87857f3e80a380db29894ec371deffce5",
+    "USPTO": "55b8a9eaac482022f03d28569f69bdb513fbf53d773b36d111e075ba1cbde13a",
+    "BIGQUERY": "94f4d3d69aff20fcf5126cdbd39cdba723dae8b7834dd9de084cbe2853f4ecf3"
+  },
+  "coder_sha256": "099e2d757ba2cb58902262eea0750058919c714d223431ef1d018c57fca483e6",
+  "n_source_master_rows": 104177,
+  "n_unique_units": 103913,
+  "coder_metrics": {
+    "n_overlap": 1000,
+    "agreement_rate": 0.906,
+    "cohen_kappa": 0.8571437255700574,
+    "disagreements": 94,
+    "simulated_marker_rows": 1000,
+    "label_status": "UNADJUDICATED_SIMULATED_MARKERS_PRESENT"
+  },
+  "classifier_test": {
+    "selected_classifier": "SGD Logistic",
+    "selected_configuration": "word_1_2_stronger",
+    "n_train_through_2023": 603,
+    "n_test_from_2024": 303,
+    "test_accuracy": 0.6798679867986799,
+    "test_macro_F1": 0.6036570425111303,
+    "training_policy": "Only agreed coder labels; no adjudication; 2024+ holdout never used to select model"
+  },
+  "validation_years": "2024, 2025 full; 2026 Jan-Aug",
+  "scope_warning": "ML_R2 labels are predicted; do not interpret as validated human evidence."
+}

@@ -1,0 +1,29 @@
+﻿metric,observed,expected,pass
+source_wipo_rows,103188,103188.0,True
+source_uspto_rows,52470,52470.0,True
+source_bigquery_families,1991,1991.0,True
+wipo_duplicate_application_id,0,0.0,True
+uspto_duplicate_application_id,0,0.0,True
+bq_duplicate_family_key,0,0.0,True
+wipo_missing_Title,0,,
+wipo_missing_Abstract,0,,
+wipo_missing_Publication Date,0,,
+wipo_missing_Application Id,0,,
+ambiguous_publication_to_family_links,0,0.0,True
+exact_wipo_to_bigquery_publication_links,1266,1266.0,True
+wipo_matched_uspto_patentsview,52470,52470.0,True
+bq_unique_families_linked_wipo,1002,,
+bq_family_only,989,989.0,True
+reconstructed_master_rows,104177,104177.0,True
+reconstructed_unique_record_id,104177,104177.0,True
+reconstructed_unique_canonical_units,103913,103913.0,True
+master_invalid_publication_date,0,,
+master_missing_abstract,0,,
+master_2026_after_august,0,0.0,True
+reference_master_record_id_overlap,104177,104177.0,True
+reference_master_canonical_unit_id_mismatch,0,0.0,True
+reference_master_record_scope_mismatch,0,0.0,True
+reference_master_publication_date_mismatch,0,0.0,True
+reference_master_publication_year_mismatch,0,0.0,True
+reference_master_title_mismatch,0,0.0,True
+reference_master_abstract_mismatch,0,0.0,True

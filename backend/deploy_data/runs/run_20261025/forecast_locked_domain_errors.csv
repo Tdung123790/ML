@@ -1,0 +1,81 @@
+scope,period,test_year,domain,actual,prediction,abs_error
+ALL_MASTER,FY,2024,Recommendation & Personalization,870.0,902.0,32.0
+ALL_MASTER,FY,2024,Pricing & Promotions,257.0,323.0,66.0
+ALL_MASTER,FY,2024,Search & Discovery,471.0,505.0,34.0
+ALL_MASTER,FY,2024,Generative & Conversational AI,314.0,112.0,202.0
+ALL_MASTER,FY,2024,"Trust, Fraud & Payments",1619.0,1871.0,252.0
+ALL_MASTER,FY,2024,Intelligent Logistics & Inventory,746.0,978.0,232.0
+ALL_MASTER,FY,2024,Immersive & Virtual Commerce,171.0,188.0,17.0
+ALL_MASTER,FY,2024,Marketing & Customer Analytics,201.0,233.0,32.0
+ALL_MASTER,FY,2025,Recommendation & Personalization,934.0,870.0,64.0
+ALL_MASTER,FY,2025,Pricing & Promotions,216.0,257.0,41.0
+ALL_MASTER,FY,2025,Search & Discovery,496.0,471.0,25.0
+ALL_MASTER,FY,2025,Generative & Conversational AI,705.0,314.0,391.0
+ALL_MASTER,FY,2025,"Trust, Fraud & Payments",1468.0,1619.0,151.0
+ALL_MASTER,FY,2025,Intelligent Logistics & Inventory,757.0,746.0,11.0
+ALL_MASTER,FY,2025,Immersive & Virtual Commerce,129.0,171.0,42.0
+ALL_MASTER,FY,2025,Marketing & Customer Analytics,209.0,201.0,8.0
+ALL_MASTER,JAN_AUG,2024,Recommendation & Personalization,558.0,592.0,34.0
+ALL_MASTER,JAN_AUG,2024,Pricing & Promotions,180.0,227.0,47.0
+ALL_MASTER,JAN_AUG,2024,Search & Discovery,290.0,324.0,34.0
+ALL_MASTER,JAN_AUG,2024,Generative & Conversational AI,155.0,61.0,94.0
+ALL_MASTER,JAN_AUG,2024,"Trust, Fraud & Payments",1115.0,1239.0,124.0
+ALL_MASTER,JAN_AUG,2024,Intelligent Logistics & Inventory,535.0,648.0,113.0
+ALL_MASTER,JAN_AUG,2024,Immersive & Virtual Commerce,130.0,127.0,3.0
+ALL_MASTER,JAN_AUG,2024,Marketing & Customer Analytics,141.0,162.0,21.0
+ALL_MASTER,JAN_AUG,2025,Recommendation & Personalization,649.0,558.0,91.0
+ALL_MASTER,JAN_AUG,2025,Pricing & Promotions,151.0,180.0,29.0
+ALL_MASTER,JAN_AUG,2025,Search & Discovery,345.0,290.0,55.0
+ALL_MASTER,JAN_AUG,2025,Generative & Conversational AI,492.0,155.0,337.0
+ALL_MASTER,JAN_AUG,2025,"Trust, Fraud & Payments",1049.0,1115.0,66.0
+ALL_MASTER,JAN_AUG,2025,Intelligent Logistics & Inventory,531.0,535.0,4.0
+ALL_MASTER,JAN_AUG,2025,Immersive & Virtual Commerce,91.0,130.0,39.0
+ALL_MASTER,JAN_AUG,2025,Marketing & Customer Analytics,151.0,141.0,10.0
+ALL_MASTER,JAN_AUG,2026,Recommendation & Personalization,465.0,649.0,184.0
+ALL_MASTER,JAN_AUG,2026,Pricing & Promotions,104.0,151.0,47.0
+ALL_MASTER,JAN_AUG,2026,Search & Discovery,318.0,345.0,27.0
+ALL_MASTER,JAN_AUG,2026,Generative & Conversational AI,578.0,492.0,86.0
+ALL_MASTER,JAN_AUG,2026,"Trust, Fraud & Payments",926.0,1049.0,123.0
+ALL_MASTER,JAN_AUG,2026,Intelligent Logistics & Inventory,431.0,531.0,100.0
+ALL_MASTER,JAN_AUG,2026,Immersive & Virtual Commerce,83.0,91.0,8.0
+ALL_MASTER,JAN_AUG,2026,Marketing & Customer Analytics,112.0,151.0,39.0
+ML_PRED_R2,FY,2024,Recommendation & Personalization,254.0,232.5,21.5
+ML_PRED_R2,FY,2024,Pricing & Promotions,34.0,43.5,9.5
+ML_PRED_R2,FY,2024,Search & Discovery,99.0,77.25,21.75
+ML_PRED_R2,FY,2024,Generative & Conversational AI,90.0,19.5,70.5
+ML_PRED_R2,FY,2024,"Trust, Fraud & Payments",93.0,122.75,29.75
+ML_PRED_R2,FY,2024,Intelligent Logistics & Inventory,83.0,92.25,9.25
+ML_PRED_R2,FY,2024,Immersive & Virtual Commerce,8.0,4.5,3.5
+ML_PRED_R2,FY,2024,Marketing & Customer Analytics,44.0,27.75,16.25
+ML_PRED_R2,FY,2025,Recommendation & Personalization,251.0,274.75,23.75
+ML_PRED_R2,FY,2025,Pricing & Promotions,56.0,30.5,25.5
+ML_PRED_R2,FY,2025,Search & Discovery,102.0,101.5,0.5
+ML_PRED_R2,FY,2025,Generative & Conversational AI,181.0,108.75,72.25
+ML_PRED_R2,FY,2025,"Trust, Fraud & Payments",127.0,92.0,35.0
+ML_PRED_R2,FY,2025,Intelligent Logistics & Inventory,131.0,82.5,48.5
+ML_PRED_R2,FY,2025,Immersive & Virtual Commerce,10.0,7.75,2.25
+ML_PRED_R2,FY,2025,Marketing & Customer Analytics,47.0,46.75,0.25
+ML_PRED_R2,JAN_AUG,2024,Recommendation & Personalization,161.0,147.0,14.0
+ML_PRED_R2,JAN_AUG,2024,Pricing & Promotions,25.0,27.25,2.25
+ML_PRED_R2,JAN_AUG,2024,Search & Discovery,40.0,52.5,12.5
+ML_PRED_R2,JAN_AUG,2024,Generative & Conversational AI,42.0,10.25,31.75
+ML_PRED_R2,JAN_AUG,2024,"Trust, Fraud & Payments",64.0,80.0,16.0
+ML_PRED_R2,JAN_AUG,2024,Intelligent Logistics & Inventory,51.0,51.0,0.0
+ML_PRED_R2,JAN_AUG,2024,Immersive & Virtual Commerce,6.0,2.25,3.75
+ML_PRED_R2,JAN_AUG,2024,Marketing & Customer Analytics,30.0,17.25,12.75
+ML_PRED_R2,JAN_AUG,2025,Recommendation & Personalization,176.0,171.5,4.5
+ML_PRED_R2,JAN_AUG,2025,Pricing & Promotions,37.0,23.25,13.75
+ML_PRED_R2,JAN_AUG,2025,Search & Discovery,75.0,38.25,36.75
+ML_PRED_R2,JAN_AUG,2025,Generative & Conversational AI,131.0,50.0,81.0
+ML_PRED_R2,JAN_AUG,2025,"Trust, Fraud & Payments",85.0,66.0,19.0
+ML_PRED_R2,JAN_AUG,2025,Intelligent Logistics & Inventory,84.0,50.75,33.25
+ML_PRED_R2,JAN_AUG,2025,Immersive & Virtual Commerce,5.0,6.0,1.0
+ML_PRED_R2,JAN_AUG,2025,Marketing & Customer Analytics,35.0,32.25,2.75
+ML_PRED_R2,JAN_AUG,2026,Recommendation & Personalization,95.0,185.25,90.25
+ML_PRED_R2,JAN_AUG,2026,Pricing & Promotions,29.0,39.75,10.75
+ML_PRED_R2,JAN_AUG,2026,Search & Discovery,53.0,81.25,28.25
+ML_PRED_R2,JAN_AUG,2026,Generative & Conversational AI,119.0,161.25,42.25
+ML_PRED_R2,JAN_AUG,2026,"Trust, Fraud & Payments",69.0,88.5,19.5
+ML_PRED_R2,JAN_AUG,2026,Intelligent Logistics & Inventory,62.0,92.75,30.75
+ML_PRED_R2,JAN_AUG,2026,Immersive & Virtual Commerce,8.0,5.75,2.25
+ML_PRED_R2,JAN_AUG,2026,Marketing & Customer Analytics,30.0,39.5,9.5

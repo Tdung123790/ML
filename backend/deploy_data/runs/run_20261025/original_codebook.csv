@@ -1,0 +1,18 @@
+﻿MÃ,NHÃN / CỜ,QUY TẮC THỰC HIỆN,GIỚI HẠN
+R2,AI-Commerce trực tiếp,"Phải tìm được AI rõ ràng + bối cảnh thương mại điện tử rõ; A yêu cầu gần nhau trong văn bản, B chấp nhận liên kết ngữ cảnh rộng hơn.",Chỉ gợi ý tự động; phải kiểm tra nội dung thực tế
+R1,Có liên quan nhưng chưa đủ bằng chứng,"Có tín hiệu AI hoặc E-Commerce chưa chắc chắn / hai tín hiệu xuất hiện rời rạc, liên kết nghiệp vụ chưa được chứng minh.",Không ép R1 lên R2
+R0,Chưa đủ hai thành phần,"Không tìm thấy cơ chế AI hoặc không có ứng dụng giao dịch thương mại, hoặc hai thành phần đều không rõ.",Không khẳng định tuyệt đối vì có thể bỏ sót từ đồng nghĩa
+R9,Không xác định,Thiếu cả tiêu đề và tóm tắt có ích; trong dữ liệu này không phát sinh R9 theo quy tắc hiện tại.,Cần kiểm tra thủ công nếu văn bản bị lỗi
+AI=1,Tín hiệu AI mạnh,"Có tên cơ chế / thuật toán cụ thể: ML, neural network, NLP, transformer, fuzzy clustering, v.v.","Từ khóa có thể là mô tả nền, chưa chắc là claim"
+AI=9,Tín hiệu AI yếu,Intelligent / prediction / automated / clustering nhưng không có thuật toán rõ.,Chờ xác nhận
+AI=0,Chưa tìm thấy AI,Không có tín hiệu mạnh hoặc yếu trong tiêu đề/tóm tắt.,Không suy ra thiếu AI trong toàn bộ patent
+ECOM=1,Bối cảnh thương mại rõ,"E-commerce, online shopping, shopping cart, online retail, product recommendation, order fulfillment...",Có thể bị dương tính giả nếu văn bản đề cập làm ví dụ
+ECOM=9,Bối cảnh thương mại gián tiếp,Marketing / consumer / seller / payment / inventory… đơn lẻ.,Ngành bán lẻ khác giao dịch trực tuyến
+ECOM=0,Không có tín hiệu thương mại,Không thấy các cụm từ thương mại theo quy tắc.,Không thay thế chuyên gia ngành
+N9,Novelty chưa đánh giá,Giữ N9 cho mọi nhãn giả định vì cần đối chiếu tình trạng kỹ thuật trước đó.,Không giả lập N0/N1/N2 như đã được thẩm định
+SIM_1,Tiêu chí chặt,"Hai tín hiệu mạnh cùng xuất hiện ở khoảng cách <=270 ký tự, hoặc cùng nằm trong tiêu đề.",Công cụ sàng lọc thử nghiệm
+SIM_2,Tiêu chí theo ngữ cảnh,"Hai tín hiệu mạnh cách nhau <=460 ký tự hoặc gợi ý rõ trong tiêu đề, hoặc nhiều tín hiệu AI.",Công cụ sàng lọc thử nghiệm
+EVIDENCE_QUOTE,Trích dẫn chứng cứ,Đoạn trích nằm nguyên văn trong title hoặc full_abstract gốc.,Trích dẫn không chứng minh yêu cầu bảo hộ
+REVIEW_PRIORITY,Ưu tiên rà soát,CAO: hai bản giả định khác nhau hoặc khác nhãn nguồn hoặc confidence thấp; TB: trung bình; THAP: ít bất định hơn.,Không phải độ tin cậy dự báo đã hiệu chỉnh
+PROVENANCE,Nguồn gốc nhãn,SYNTHETIC_NOT_EXPERT; GOLD_STANDARD_STATUS=NOT_GOLD_REQUIRES_HUMAN_ADJUDICATION.,Tuyệt đối không ghi là chuyên gia gán nhãn
+METRIC,Đồng thuận giả định,"Tỉ lệ đồng thuận và Kappa chỉ giữa 2 quy tắc chia sẻ cùng dữ liệu, không có 2 coder độc lập.",Không dùng kết quả này công bố inter-rater reliability

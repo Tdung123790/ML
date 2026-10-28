@@ -1,0 +1,8 @@
+{
+  "n_overlap": 1000,
+  "agreement_rate": 0.906,
+  "cohen_kappa": 0.8571437255700574,
+  "disagreements": 94,
+  "simulated_marker_rows": 1000,
+  "label_status": "UNADJUDICATED_SIMULATED_MARKERS_PRESENT"
+}

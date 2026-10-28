@@ -3,11 +3,13 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
-RUNS_DIR = DATA_DIR / "runs"
+DATA_DIR.mkdir(parents=True, exist_ok=True)  # review_flags.jsonl được ghi vào đây
+# Thư mục chứa các run. Máy bạn: data/runs. Trên server: deploy_data/runs (đặt biến RUNS_SUBDIR).
+RUNS_DIR = BASE_DIR / os.getenv("RUNS_SUBDIR", "data/runs")
 
 ACTIVE_RUN = os.getenv("ACTIVE_RUN")
 # By default, allow localhost:3000 access
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 LLM_PROXY_URL = os.getenv("LLM_PROXY_URL")
 LLM_MODEL = os.getenv("LLM_MODEL")
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", 80))

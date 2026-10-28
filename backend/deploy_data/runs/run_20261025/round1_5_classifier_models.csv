@@ -1,0 +1,6 @@
+model,macro_F1_2023,accuracy_2023
+SGD Logistic,0.792822850654176,0.848
+Linear SVM,0.7831012804055165,0.84
+Ridge Classifier,0.7735359290914846,0.832
+Logistic Regression,0.7687683190002255,0.824
+Complement Naive Bayes,0.7604395604395604,0.84

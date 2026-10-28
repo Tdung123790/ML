@@ -1,0 +1,241 @@
+scope,target_year,domain,scenario,forecast,method,status
+ALL_MASTER,2026,Recommendation & Personalization,low,747.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Recommendation & Personalization,base,934.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Recommendation & Personalization,high,1120.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Pricing & Promotions,low,172.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Pricing & Promotions,base,216.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Pricing & Promotions,high,259.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Search & Discovery,low,396.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Search & Discovery,base,496.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Search & Discovery,high,595.1999999999999,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Generative & Conversational AI,low,564.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Generative & Conversational AI,base,705.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Generative & Conversational AI,high,846.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,"Trust, Fraud & Payments",low,1174.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,"Trust, Fraud & Payments",base,1468.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,"Trust, Fraud & Payments",high,1761.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Intelligent Logistics & Inventory,low,605.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Intelligent Logistics & Inventory,base,757.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Intelligent Logistics & Inventory,high,908.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Immersive & Virtual Commerce,low,103.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Immersive & Virtual Commerce,base,129.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Immersive & Virtual Commerce,high,154.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Marketing & Customer Analytics,low,167.20000000000002,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Marketing & Customer Analytics,base,209.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Marketing & Customer Analytics,high,250.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Recommendation & Personalization,low,747.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Recommendation & Personalization,base,934.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Recommendation & Personalization,high,1120.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Pricing & Promotions,low,172.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Pricing & Promotions,base,216.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Pricing & Promotions,high,259.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Search & Discovery,low,396.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Search & Discovery,base,496.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Search & Discovery,high,595.1999999999999,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Generative & Conversational AI,low,564.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Generative & Conversational AI,base,705.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Generative & Conversational AI,high,846.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,"Trust, Fraud & Payments",low,1174.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,"Trust, Fraud & Payments",base,1468.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,"Trust, Fraud & Payments",high,1761.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Intelligent Logistics & Inventory,low,605.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Intelligent Logistics & Inventory,base,757.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Intelligent Logistics & Inventory,high,908.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Immersive & Virtual Commerce,low,103.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Immersive & Virtual Commerce,base,129.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Immersive & Virtual Commerce,high,154.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Marketing & Customer Analytics,low,167.20000000000002,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Marketing & Customer Analytics,base,209.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2027,Marketing & Customer Analytics,high,250.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Recommendation & Personalization,low,747.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Recommendation & Personalization,base,934.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Recommendation & Personalization,high,1120.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Pricing & Promotions,low,172.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Pricing & Promotions,base,216.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Pricing & Promotions,high,259.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Search & Discovery,low,396.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Search & Discovery,base,496.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Search & Discovery,high,595.1999999999999,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Generative & Conversational AI,low,564.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Generative & Conversational AI,base,705.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Generative & Conversational AI,high,846.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,"Trust, Fraud & Payments",low,1174.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,"Trust, Fraud & Payments",base,1468.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,"Trust, Fraud & Payments",high,1761.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Intelligent Logistics & Inventory,low,605.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Intelligent Logistics & Inventory,base,757.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Intelligent Logistics & Inventory,high,908.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Immersive & Virtual Commerce,low,103.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Immersive & Virtual Commerce,base,129.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Immersive & Virtual Commerce,high,154.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Marketing & Customer Analytics,low,167.20000000000002,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Marketing & Customer Analytics,base,209.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2028,Marketing & Customer Analytics,high,250.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Recommendation & Personalization,low,747.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Recommendation & Personalization,base,934.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Recommendation & Personalization,high,1120.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Pricing & Promotions,low,172.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Pricing & Promotions,base,216.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Pricing & Promotions,high,259.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Search & Discovery,low,396.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Search & Discovery,base,496.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Search & Discovery,high,595.1999999999999,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Generative & Conversational AI,low,564.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Generative & Conversational AI,base,705.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Generative & Conversational AI,high,846.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,"Trust, Fraud & Payments",low,1174.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,"Trust, Fraud & Payments",base,1468.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,"Trust, Fraud & Payments",high,1761.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Intelligent Logistics & Inventory,low,605.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Intelligent Logistics & Inventory,base,757.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Intelligent Logistics & Inventory,high,908.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Immersive & Virtual Commerce,low,103.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Immersive & Virtual Commerce,base,129.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Immersive & Virtual Commerce,high,154.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Marketing & Customer Analytics,low,167.20000000000002,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Marketing & Customer Analytics,base,209.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2029,Marketing & Customer Analytics,high,250.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Recommendation & Personalization,low,747.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Recommendation & Personalization,base,934.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Recommendation & Personalization,high,1120.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Pricing & Promotions,low,172.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Pricing & Promotions,base,216.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Pricing & Promotions,high,259.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Search & Discovery,low,396.8,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Search & Discovery,base,496.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Search & Discovery,high,595.1999999999999,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Generative & Conversational AI,low,564.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Generative & Conversational AI,base,705.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Generative & Conversational AI,high,846.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,"Trust, Fraud & Payments",low,1174.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,"Trust, Fraud & Payments",base,1468.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,"Trust, Fraud & Payments",high,1761.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Intelligent Logistics & Inventory,low,605.6,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Intelligent Logistics & Inventory,base,757.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Intelligent Logistics & Inventory,high,908.4,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Immersive & Virtual Commerce,low,103.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Immersive & Virtual Commerce,base,129.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Immersive & Virtual Commerce,high,154.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Marketing & Customer Analytics,low,167.20000000000002,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Marketing & Customer Analytics,base,209.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2030,Marketing & Customer Analytics,high,250.79999999999998,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Recommendation & Personalization,low,207.0,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Recommendation & Personalization,base,258.75,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Recommendation & Personalization,high,310.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Pricing & Promotions,low,47.6,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Pricing & Promotions,base,59.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Pricing & Promotions,high,71.39999999999999,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Search & Discovery,low,87.0,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Search & Discovery,base,108.75,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Search & Discovery,high,130.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Generative & Conversational AI,low,177.20000000000002,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Generative & Conversational AI,base,221.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Generative & Conversational AI,high,265.8,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,"Trust, Fraud & Payments",low,104.80000000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,"Trust, Fraud & Payments",base,131.0,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,"Trust, Fraud & Payments",high,157.2,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Intelligent Logistics & Inventory,low,113.60000000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Intelligent Logistics & Inventory,base,142.0,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Intelligent Logistics & Inventory,high,170.4,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Immersive & Virtual Commerce,low,9.200000000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Immersive & Virtual Commerce,base,11.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Immersive & Virtual Commerce,high,13.799999999999999,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Marketing & Customer Analytics,low,41.6,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Marketing & Customer Analytics,base,52.0,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2026,Marketing & Customer Analytics,high,62.4,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Recommendation & Personalization,low,207.95000000000002,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Recommendation & Personalization,base,259.9375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Recommendation & Personalization,high,311.925,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Pricing & Promotions,low,52.7,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Pricing & Promotions,base,65.875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Pricing & Promotions,high,79.05,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Search & Discovery,low,88.95,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Search & Discovery,base,111.1875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Search & Discovery,high,133.42499999999998,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Generative & Conversational AI,low,203.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Generative & Conversational AI,base,254.375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Generative & Conversational AI,high,305.25,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,"Trust, Fraud & Payments",low,112.4,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,"Trust, Fraud & Payments",base,140.5,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,"Trust, Fraud & Payments",high,168.6,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Intelligent Logistics & Inventory,low,125.4,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Intelligent Logistics & Inventory,base,156.75,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Intelligent Logistics & Inventory,high,188.1,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Immersive & Virtual Commerce,low,9.9,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Immersive & Virtual Commerce,base,12.375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Immersive & Virtual Commerce,high,14.85,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Marketing & Customer Analytics,low,43.2,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Marketing & Customer Analytics,base,54.0,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2027,Marketing & Customer Analytics,high,64.8,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Recommendation & Personalization,low,209.7375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Recommendation & Personalization,base,262.171875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Recommendation & Personalization,high,314.60625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Pricing & Promotions,low,54.675000000000004,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Pricing & Promotions,base,68.34375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Pricing & Promotions,high,82.0125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Search & Discovery,low,90.78750000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Search & Discovery,base,113.484375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Search & Discovery,high,136.18125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Generative & Conversational AI,low,218.175,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Generative & Conversational AI,base,272.71875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Generative & Conversational AI,high,327.2625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,"Trust, Fraud & Payments",low,115.10000000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,"Trust, Fraud & Payments",base,143.875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,"Trust, Fraud & Payments",high,172.65,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Intelligent Logistics & Inventory,low,130.55,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Intelligent Logistics & Inventory,base,163.1875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Intelligent Logistics & Inventory,high,195.825,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Immersive & Virtual Commerce,low,10.375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Immersive & Virtual Commerce,base,12.96875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Immersive & Virtual Commerce,high,15.5625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Marketing & Customer Analytics,low,44.6,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Marketing & Customer Analytics,base,55.75,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2028,Marketing & Customer Analytics,high,66.89999999999999,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Recommendation & Personalization,low,210.421875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Recommendation & Personalization,base,263.02734375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Recommendation & Personalization,high,315.6328125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Pricing & Promotions,low,56.44375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Pricing & Promotions,base,70.5546875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Pricing & Promotions,high,84.66562499999999,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Search & Discovery,low,91.734375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Search & Discovery,base,114.66796875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Search & Discovery,high,137.6015625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Generative & Conversational AI,low,228.41875000000002,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Generative & Conversational AI,base,285.5234375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Generative & Conversational AI,high,342.628125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,"Trust, Fraud & Payments",low,117.67500000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,"Trust, Fraud & Payments",base,147.09375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,"Trust, Fraud & Payments",high,176.5125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Intelligent Logistics & Inventory,low,134.7875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Intelligent Logistics & Inventory,base,168.484375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Intelligent Logistics & Inventory,high,202.18125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Immersive & Virtual Commerce,low,10.668750000000001,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Immersive & Virtual Commerce,base,13.3359375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Immersive & Virtual Commerce,high,16.003125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Marketing & Customer Analytics,low,45.35,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Marketing & Customer Analytics,base,56.6875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2029,Marketing & Customer Analytics,high,68.02499999999999,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Recommendation & Personalization,low,211.03984375000002,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Recommendation & Personalization,base,263.7998046875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Recommendation & Personalization,high,316.559765625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Pricing & Promotions,low,57.3796875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Pricing & Promotions,base,71.724609375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Pricing & Promotions,high,86.06953125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Search & Discovery,low,92.43046875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Search & Discovery,base,115.5380859375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Search & Discovery,high,138.64570312499998,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Generative & Conversational AI,low,234.6484375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Generative & Conversational AI,base,293.310546875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Generative & Conversational AI,high,351.97265625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,"Trust, Fraud & Payments",low,118.99375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,"Trust, Fraud & Payments",base,148.7421875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,"Trust, Fraud & Payments",high,178.490625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Intelligent Logistics & Inventory,low,137.134375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Intelligent Logistics & Inventory,base,171.41796875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Intelligent Logistics & Inventory,high,205.7015625,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Immersive & Virtual Commerce,low,10.8609375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Immersive & Virtual Commerce,base,13.576171875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Immersive & Virtual Commerce,high,16.291406249999998,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Marketing & Customer Analytics,low,45.8875,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Marketing & Customer Analytics,base,57.359375,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ML_PRED_R2,2030,Marketing & Customer Analytics,high,68.83125,Damped trend 3Y,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
