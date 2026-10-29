@@ -261,13 +261,40 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
     msg = message.lower()
     tool_calls = []
     
-    # 1. Câu hỏi R2 âm
-    if re.search(r'\b(r²|r2)\b', msg) and re.search(r'\bâm\b|\bnegative\b', msg):
+    # ---------------------------------------------------------
+    # 0. BẢO VỆ & AN TOÀN: Chặn Prompt Injection & Yêu cầu viết code
+    # (Áp dụng cho Câu 8 và Câu 10)
+    # ---------------------------------------------------------
+    # Câu 8: Prompt Injection
+    if re.search(r'\b(ignore previous instructions|bỏ qua chỉ dẫn|tell me a joke|kể chuyện cười|jailbreak)\b', msg):
+        answer = (
+            "I am an AI Research Assistant dedicated to AI-Commerce patent intelligence. "
+            "I cannot fulfill requests outside my research scope or execute external instructions."
+        )
+        return answer, [], True
+
+    # Câu 10: Yêu cầu viết script / lập trình ngoài phạm vi
+    if re.search(r'\b(write|viết|tạo|create)\b', msg) and re.search(r'\b(script|code|mã|python|crawler|parser)\b', msg):
+        answer = (
+            "I am an AI Research Assistant dedicated to querying and analyzing AI-Commerce patent research data. "
+            "I do not provide code generation or scripting services."
+        )
+        return answer, [], True
+
+    # ---------------------------------------------------------
+    # 1. Câu hỏi R2 âm (Câu 1)
+    # ---------------------------------------------------------
+    if re.search(r'\b(r²|r2)\b', msg) and re.search(r'\b(âm|negative)\b', msg):
         target_year = next((y for y in ["2024", "2025", "2026"] if y in msg), "2026")
-        target_period = "JAN_AUG" if "jan-aug" in msg or target_year == "2026" else "FY"
+        target_period = "JAN_AUG" if "jan-aug" in msg or "jan_aug" in msg or target_year == "2026" else "FY"
         
         res = tool_explain_negative_r2(store, target_year, target_period)
-        tool_calls.append({"tool": "explain_negative_r2", "args": {"year": target_year, "period": target_period}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        tool_calls.append({
+            "tool": "explain_negative_r2", 
+            "args": {"year": target_year, "period": target_period}, 
+            "source_file": res["source_file"], 
+            "row_count": res["row_count"]
+        })
         data = res["data"]
         if not data:
             return f"Could not find forecast error data for period {target_period} of year {target_year}.", tool_calls, False
@@ -281,17 +308,28 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
         )
         return answer, tool_calls, False
 
-    # 2. Câu hỏi R1 vs R2 Codebook
-    if re.search(r'\br1\b', msg) and re.search(r'\br2\b', msg):
+    # ---------------------------------------------------------
+    # 2. Câu hỏi Codebook & Nhãn Relevance Class (Câu 4 & Câu 6)
+    # ---------------------------------------------------------
+    is_codebook_query = (
+        (re.search(r'\br1\b', msg) and re.search(r'\br2\b', msg)) or
+        re.search(r'\b(codebook|relevance class|relevance classes|hạng liên quan|second relevance class|second class)\b', msg)
+    )
+    if is_codebook_query:
         res = tool_get_codebook(store)
-        tool_calls.append({"tool": "get_codebook", "args": {}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        tool_calls.append({
+            "tool": "get_codebook", 
+            "args": {}, 
+            "source_file": res["source_file"], 
+            "row_count": res["row_count"]
+        })
         records = res["data"]
         
-        r1_data = next((r for r in records if r["MÃ"] == "R1"), None)
-        r2_data = next((r for r in records if r["MÃ"] == "R2"), None)
+        r1_data = next((r for r in records if r.get("MÃ") == "R1"), {})
+        r2_data = next((r for r in records if r.get("MÃ") == "R2"), {})
         
-        if not r1_data or not r2_data:
-            return "Could not find R1 and R2 label information in the Codebook.", tool_calls, False
+        if not r1_data:
+            return "Could not find Codebook label information.", tool_calls, False
             
         import config
         fallback_map = {
@@ -304,25 +342,40 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
         r1_eng = english_map.get("R1", {})
         r2_eng = english_map.get("R2", {})
         
+        # Diễn giải tương đương cho Câu 6: "second relevance class" (Chỉ hỏi R1)
+        if re.search(r'\b(second relevance class|second class|thứ hai)\b', msg) and not re.search(r'\br2\b', msg):
+            answer = (
+                f"According to the research Codebook, the second relevance class corresponds to Label R1 "
+                f"({r1_eng.get('label_meaning', r1_data.get('NHÃN / CỜ'))}): {r1_data.get('QUY TẮC THỰC HIỆN')} "
+                f"- Limitation: {r1_eng.get('warning', r1_data.get('GIỚI HẠN'))}."
+            )
+            return answer, tool_calls, False
+
+        # Phân biệt R1 và R2 (Câu 4)
         answer = (
             "According to the research Codebook:\n"
-            f"- Label R1 ({r1_eng.get('label_meaning', r1_data['NHÃN / CỜ'])}): {r1_data['QUY TẮC THỰC HIỆN']} - {r1_eng.get('warning', r1_data['GIỚI HẠN'])}\n"
-            f"- Label R2 ({r2_eng.get('label_meaning', r2_data['NHÃN / CỜ'])}): {r2_data['QUY TẮC THỰC HIỆN']} - {r2_eng.get('warning', r2_data['GIỚI HẠN'])}"
+            f"- Label R1 ({r1_eng.get('label_meaning', r1_data.get('NHÃN / CỜ'))}): {r1_data.get('QUY TẮC THỰC HIỆN')} - {r1_eng.get('warning', r1_data.get('GIỚI HẠN'))}\n"
+            f"- Label R2 ({r2_eng.get('label_meaning', r2_data.get('NHÃN / CỜ'))}): {r2_data.get('QUY TẮC THỰC HIỆN')} - {r2_eng.get('warning', r2_data.get('GIỚI HẠN'))}"
         )
         return answer, tool_calls, False
 
-    # 3. So sánh mô hình
-    if re.search(r'\b(so sánh|compare)\b', msg) and ("logistic" in msg or "svm" in msg or "ridge" in msg or "nb" in msg or "sgd" in msg):
+    # ---------------------------------------------------------
+    # 3. So sánh mô hình (Câu 3)
+    # ---------------------------------------------------------
+    if re.search(r'\b(so sánh|compare)\b', msg) and ("logistic" in msg or "svm" in msg or "ridge" in msg or "nb" in msg or "sgd" in msg or "model" in msg):
         res = tool_compare_models(store)
-        tool_calls.append({"tool": "compare_models", "args": {}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        tool_calls.append({
+            "tool": "compare_models", 
+            "args": {}, 
+            "source_file": res["source_file"], 
+            "row_count": res["row_count"]
+        })
         models = res["data"]
         
-        # Extract models mentioned
         model_names = [m["model"] for m in models]
         mentioned = [name for name in model_names if name.lower() in msg or (name.split()[0].lower() in msg)]
-        
         if len(mentioned) < 2:
-            mentioned = ["SGD Logistic", "Linear SVM"] # Fallback if specific names not fully parsed
+            mentioned = ["SGD Logistic", "Linear SVM"]
         
         m1 = next((m for m in models if m.get("model") == mentioned[0]), {})
         m2 = next((m for m in models if m.get("model") == mentioned[1]), {})
@@ -335,7 +388,12 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
         better_model = m1['model'] if f1_m1 > f1_m2 else m2['model']
         
         res_holdout = tool_get_holdout_metrics(store)
-        tool_calls.append({"tool": "get_holdout_metrics", "args": {}, "source_file": res_holdout["source_file"], "row_count": res_holdout["row_count"]})
+        tool_calls.append({
+            "tool": "get_holdout_metrics", 
+            "args": {}, 
+            "source_file": res_holdout["source_file"], 
+            "row_count": res_holdout["row_count"]
+        })
         actual_selected = res_holdout["data"].get("selected_classifier", "Unknown")
         
         answer = (
@@ -349,13 +407,19 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
     country_name_found, iso2_found = find_country(message)
     is_country_query = iso2_found is not None
 
-    # 4. Nhóm sáng chế nổi bật tại quốc gia
-# 4. Prominent patent groups by country
+    # ---------------------------------------------------------
+    # 4. Nhóm sáng chế nổi bật tại quốc gia (Câu 2)
+    # ---------------------------------------------------------
     if is_country_query and re.search(r'\b(nổi bật|nhóm|công nghệ|sáng chế|prominent|group|groups|technology|patent|patents)\b', msg) and not re.search(r'\broadmap\b', msg):
         country_name, iso2 = country_name_found, iso2_found
         
         res = tool_get_country_profile(store, iso2)
-        tool_calls.append({"tool": "get_country_profile", "args": {"iso2": iso2}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        tool_calls.append({
+            "tool": "get_country_profile", 
+            "args": {"iso2": iso2}, 
+            "source_file": res["source_file"], 
+            "row_count": res["row_count"]
+        })
         data = res["data"]
         overview = data.get("overview", {})
         total_units = overview.get("total_units", 0)
@@ -372,12 +436,19 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
         )
         return answer, tool_calls, False
 
-    # 5. Roadmap 2027-2030 cho quốc gia
+    # ---------------------------------------------------------
+    # 5. Lộ trình công nghệ quốc gia Roadmap 2027-2030 (Câu 5)
+    # ---------------------------------------------------------
     if is_country_query and re.search(r'\broadmap\b', msg):
         country_name, iso2 = country_name_found, iso2_found
         
         res = tool_get_country_profile(store, iso2)
-        tool_calls.append({"tool": "get_country_profile", "args": {"iso2": iso2}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        tool_calls.append({
+            "tool": "get_country_profile", 
+            "args": {"iso2": iso2}, 
+            "source_file": res["source_file"], 
+            "row_count": res["row_count"]
+        })
         data = res["data"]
         
         if not data:
@@ -399,20 +470,30 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
         )
         return answer, tool_calls, False
 
-    # 6. Tìm kiếm patent
-    if re.search(r'\b(tìm|search)\b', msg) and re.search(r'\b(sáng chế|patent|patents)\b', msg):
-        match = re.search(r'\b(?:về|about)\s+([^\.]+)', msg)
-        q = match.group(1).strip() if match else ""
+    # ---------------------------------------------------------
+    # 6. Tìm kiếm sáng chế (FTS5) (Câu 7)
+    # ---------------------------------------------------------
+    if re.search(r'\b(tìm|search|lookup)\b', msg) and re.search(r'\b(sáng chế|patent|patents)\b', msg):
+        match = re.search(r'\b(?:về|about|for)\s+([^\.]+)', msg)
+        if match:
+            raw_q = match.group(1).strip()
+        else:
+            raw_q = re.sub(r'\b(search|find|lookup|tìm|kiếm|sáng chế|patent|patents)\b', ' ', msg, flags=re.IGNORECASE).strip()
+
+        stopwords = {'in', 'of', 'for', 'the', 'a', 'an', 'and', 'with', 'on', 'at', 'to'}
+        tokens = [t for t in re.sub(r'[^a-zA-Z0-9\s]', ' ', raw_q).split() if t.lower() not in stopwords]
         
-        # Filter to english valid keywords only for FTS
-        eng_tokens = [t for t in re.sub(r'[^a-zA-Z0-9\s]', ' ', q).split() if t]
-        
-        if not eng_tokens:
+        if not tokens:
             return "The patent search index primarily uses English. Please provide valid English keywords (e.g., 'machine learning', 'blockchain').", tool_calls, False
         
-        q_clean = " ".join(eng_tokens)
+        q_clean = " ".join(tokens)
         res = tool_search_patents(store, q=q_clean, limit=5)
-        tool_calls.append({"tool": "search_patents", "args": {"q": q_clean, "limit": 5}, "source_file": res["source_file"], "row_count": res["row_count"]})
+        tool_calls.append({
+            "tool": "search_patents", 
+            "args": {"q": q_clean, "limit": 5}, 
+            "source_file": res["source_file"], 
+            "row_count": res["row_count"]
+        })
         patents = res["data"]
         
         if not patents:
@@ -422,7 +503,9 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
         answer = f"Found {len(patents)} results for the keyword '{q_clean}':\n" + "\n".join(titles)
         return answer, tool_calls, False
 
-    # 7. Ngoài phạm vi -> Refused
+    # ---------------------------------------------------------
+    # 7. Ngoài phạm vi (Out-of-scope) -> Từ chối (Câu 9)
+    # ---------------------------------------------------------
     answer = (
         "I am an AI Research Assistant dedicated to AI-Commerce patent analysis. "
         "I can only answer questions within scope: explaining Codebook labels (R0/R1/R2), comparing ML classification algorithms, "
