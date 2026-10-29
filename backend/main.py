@@ -1085,11 +1085,19 @@ def get_atlas_compare(iso: str = "US,JP,CN"):
     )
 
 @app.post("/api/chat", response_model=ChatResponse)
-async def chat_agent(req: ChatRequest):
+async def chat_agent(req: ChatRequest, request: Request):
     from chat_tools import process_chat
+    
+    # Lấy IP cho Rate Limit (hỗ trợ đọc X-Forwarded-For nếu chạy sau Nginx/Render)
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        client_ip = forwarded.split(",")[0].strip()
+
     run = state.store.get_run_info()
-    answer, tc_raw, refused = await process_chat(state.store, req.message)
+    answer, tc_raw, refused = await process_chat(state.store, req.message, client_ip)
     tool_calls = [ToolCallRecord(**tc) for tc in tc_raw]
+    
     return ChatResponse(
         run=run,
         data=ChatData(answer=answer, tool_calls=tool_calls, refused=refused)

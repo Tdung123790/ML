@@ -1,0 +1,177 @@
+﻿=== annual_domain_counts_by_ml_label.csv (20 KB)
+scope,period,year,domain,n_patents
+ALL_MASTER,FY,2015,Recommendation & Personalization,509
+ALL_MASTER,FY,2016,Recommendation & Personalization,503
+=== classifier_locked_classification_report.csv (0 KB)
+,precision,recall,f1-score,support
+R0,0.6883116883116883,0.8153846153846154,0.7464788732394366,65.0
+R1,0.3902439024390244,0.22857142857142856,0.2882882882882883,70.0
+=== classifier_locked_confusion_matrix.csv (0 KB)
+,pred_R0,pred_R1,pred_R2
+actual_R0,53,1,11
+actual_R1,17,16,37
+=== classifier_locked_test_metrics.json (0 KB)
+{
+  "selected_classifier": "SGD Logistic",
+  "selected_configuration": "word_1_2_stronger",
+  "n_train_through_2023": 603,
+  "n_test_from_2024": 303,
+  "test_accuracy": 0.6798679867986799,
+  "test_macro_F1": 0.6036570425111303,
+  "training_policy": "Only agreed coder labels; no adjudication; 2024+ holdout never used to select model"
+}
+=== classifier_locked_test_predictions.csv (8 KB)
+record_id,publication_year,RELEVANCE_R0_R1_R2_R9_1,prediction
+BQ_ONLY:89554950,2024,R2,R2
+BQ_ONLY:89672083,2024,R2,R2
+=== coder_confusion.csv (0 KB)
+RELEVANCE_R0_R1_R2_R9_1,R0,R1,R2
+R0,358,0,0
+R1,0,196,94
+=== coder_disagreement_review.csv (222 KB)
+record_id,RELEVANCE_R0_R1_R2_R9_1,SHORT_REASON_REQUIRED_1,EVIDENCE_QUOTE_1,RELEVANCE_R0_R1_R2_R9_2,SHORT_REASON_REQUIRED_2,EVIDENCE_QUOTE_2,_merge,agree,potential_simulated_labels,publication_year,title,abstract,canonical_unit_id
+BQ_ONLY:53647894,R1,"[GIẢ ĐỊNH - SYN_R1_LINK_UNCERTAIN] Văn bản có tín hiệu liên quan nhưng thiếu bằng chứng rõ để xác nhận cùng một ứng dụng AI-Commerce. AI: reinforcement learning, image recognition; commerce: e-commerce; khoảng cách cụm từ: 440. Cần xác nhận theo codebook.","multi-category features of an image based on e-commerce, comprising: using a cloud model to segment the image to be ident...
+BQ_ONLY:56189795,R1,"[GIẢ ĐỊNH - SYN_R1_LINK_UNCERTAIN] Văn bản có tín hiệu liên quan nhưng thiếu bằng chứng rõ để xác nhận cùng một ứng dụng AI-Commerce. AI: neural network, k-means; commerce: online shopping; khoảng cách cụm từ: 833. Cần xác nhận theo codebook.",correlation factors of the microgrid. An RBF neural network mathematical model is established. The initial network parameters of the RB...
+=== coder_join_audit.csv (2141 KB)
+record_id,RELEVANCE_R0_R1_R2_R9_1,SHORT_REASON_REQUIRED_1,EVIDENCE_QUOTE_1,RELEVANCE_R0_R1_R2_R9_2,SHORT_REASON_REQUIRED_2,EVIDENCE_QUOTE_2,_merge,agree,potential_simulated_labels,publication_year,title,abstract,canonical_unit_id
+BQ_ONLY:53647894,R1,"[GIẢ ĐỊNH - SYN_R1_LINK_UNCERTAIN] Văn bản có tín hiệu liên quan nhưng thiếu bằng chứng rõ để xác nhận cùng một ứng dụng AI-Commerce. AI: reinforcement learning, image recognition; commerce: e-commerce; khoảng cách cụm từ: 440. Cần xác nhận theo codebook.","multi-category features of an image based on e-commerce, comprising: using a cloud model to segment the image to be ident...
+BQ_ONLY:53850654,R2,"[GIẢ ĐỊNH - SYN_R2_DIRECT] Có tín hiệu AI và nghiệp vụ thương mại trong văn bản; quy tắc mô phỏng xác định liên hệ trực tiếp/ngữ cảnh. AI: fuzzy clustering, fuzzy mean clustering; commerce: e-commerce, purchase records; khoảng cách cụm từ: 19. Cần xác nhận theo codebook.","o features, historical access behaviors, and purchase records of other users; a fuzzy clustering way is u...
+=== coder_metrics.json (0 KB)
+{
+  "n_overlap": 1000,
+  "agreement_rate": 0.906,
+  "cohen_kappa": 0.8571437255700574,
+  "disagreements": 94,
+  "simulated_marker_rows": 1000,
+  "label_status": "UNADJUDICATED_SIMULATED_MARKERS_PRESENT"
+}
+=== data_quality_audit.csv (1 KB)
+metric,observed,expected,pass
+source_wipo_rows,103188,103188.0,True
+source_uspto_rows,52470,52470.0,True
+=== eda_abstract_lengths.csv (2626 KB)
+record_id,publication_year,abstract_word_count
+WIPO:US130175684,2015,119
+WIPO:US130176059,2015,108
+=== eda_countries.csv (0 KB)
+country,n_unique_units
+US,69935
+WO,13218
+=== eda_domain_year_counts_all_raw.csv (3 KB)
+year,domain,patent_count
+2015,Recommendation & Personalization,509
+2015,Pricing & Promotions,397
+=== eda_missingness.csv (0 KB)
+field,missing_n,missing_pct
+record_scope,0,0.0
+source_systems,0,0.0
+=== eda_monthly_counts.csv (2 KB)
+year,month,n_units
+2015,1,654
+2015,2,579
+=== eda_source_provenance.csv (0 KB)
+source_systems,n
+WIPO+USPTO,52229
+WIPO,49693
+=== eda_unique_by_year.csv (0 KB)
+publication_year,n_unique_units
+2015,7809
+2016,8396
+=== forecast_locked_2024_2026_metrics.csv (1 KB)
+scope,period,test_year,locked_model,R2,MAE,RMSE,n_domains
+ALL_MASTER,FY,2024,Naive last-year,0.9017314342732647,108.375,144.04035892762835,8
+ALL_MASTER,FY,2025,Naive last-year,0.8714874441655461,91.625,151.6711079935793,8
+=== forecast_locked_domain_errors.csv (5 KB)
+scope,period,test_year,domain,actual,prediction,abs_error
+ALL_MASTER,FY,2024,Recommendation & Personalization,870.0,902.0,32.0
+ALL_MASTER,FY,2024,Pricing & Promotions,257.0,323.0,66.0
+=== forecast_scenarios_2026_2030.csv (26 KB)
+scope,target_year,domain,scenario,forecast,method,status
+ALL_MASTER,2026,Recommendation & Personalization,low,747.2,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+ALL_MASTER,2026,Recommendation & Personalization,base,934.0,Naive last-year,SCENARIO_NOT_VALIDATED_OUT_OF_SAMPLE
+=== full_patent_ml_predictions.csv (14689 KB)
+record_id,canonical_unit_id,publication_year,publication_date,country,title,predicted_R_label,technologies
+WIPO:US130175684,WIPO_APP:US130175684,2015,2015-01-01,US,Diagnostic use of physical and electrical battery parameters and storing relative condition data,R0,
+WIPO:US130176059,WIPO_APP:US130176059,2015,2015-01-01,US,Application of filters requiring face detection in picture editor,R0,
+=== hausman_fe_re_coefficients.csv (0 KB)
+,FE_coefficient,RE_coefficient
+lag_log,0.9248087457473788,1.0021730724941604
+time_trend,-5.754465287483348e-05,0.0005749897828786675
+=== master_reconstruction_differences.csv (0 KB)
+record_id,_merge,canonical_unit_id_new,canonical_unit_id_old
+=== original_codebook.csv (3 KB)
+MÃ,NHÃN / CỜ,QUY TẮC THỰC HIỆN,GIỚI HẠN
+R2,AI-Commerce trực tiếp,"Phải tìm được AI rõ ràng + bối cảnh thương mại điện tử rõ; A yêu cầu gần nhau trong văn bản, B chấp nhận liên kết ngữ cảnh rộng hơn.",Chỉ gợi ý tự động; phải kiểm tra nội dung thực tế
+R1,Có liên quan nhưng chưa đủ bằng chứng,"Có tín hiệu AI hoặc E-Commerce chưa chắc chắn / hai tín hiệu xuất hiện rời rạc, liên kết nghiệp vụ chưa được chứng minh.",Không ép R1 lên R2
+=== patent_master_rebuilt_from_source.csv (128948 KB)
+record_id,canonical_unit_id,record_scope,wipo_application_id,bq_google_family_id,publication_number,country,publication_date,application_date,publication_year,title,abstract,ipc_codes,cpc_codes,uspto_ipc_codes_for_audit,assignee,bq_family_tier,source_auto_branch_NOT_GOLD,source_surface_evidence_NOT_GOLD,source_systems,metadata_join_status,temporal_qc_flags,patent_lookup_url,machine_text_AI_term_fl...
+WIPO:US151715979,WIPO_APP:US151715979,WIPO_APPLICATION_PUBLICATION,US151715979,,20150269617,US,2015-09-24,2015-06-05,2015,Increased visibility during order management in a network-based supply chain environment,"A system, method and article of manufacture are provided for a first business entity to provide a network-based supply chain framework for collaborative order management between at least a...
+WIPO:US154002923,WIPO_APP:US154002923,WIPO_APPLICATION_PUBLICATION,US154002923,,20150379620,US,2015-12-31,2015-05-28,2015,METHODS AND SYSTEMS OF TRANSPARENCY BADGES IN E-COMMERCE,"In one embodiment, a method include providing an online marketplace. The online marketplace implements a set of policies related to a seller behavior and a buyer behavior. A step includes determining a seller entity's me...
+=== patent_unique_units.csv (128553 KB)
+record_id,canonical_unit_id,record_scope,wipo_application_id,bq_google_family_id,publication_number,country,publication_date,application_date,publication_year,title,abstract,ipc_codes,cpc_codes,uspto_ipc_codes_for_audit,assignee,bq_family_tier,source_auto_branch_NOT_GOLD,source_surface_evidence_NOT_GOLD,source_systems,metadata_join_status,temporal_qc_flags,patent_lookup_url,machine_text_AI_term_fl...
+WIPO:US130175684,WIPO_APP:US130175684,WIPO_APPLICATION_PUBLICATION,US130175684,,20150002162,US,2015-01-01,2014-09-15,2015,Diagnostic use of physical and electrical battery parameters and storing relative condition data,"In at least one embodiment, a power management module measures an electromagnetic radiation spectrum or a voltage response of a battery module. The measured electromagnetic radiati...
+WIPO:US130176059,WIPO_APP:US130176059,WIPO_APPLICATION_PUBLICATION,US130176059,,20150002537,US,2015-01-01,2014-09-19,2015,Application of filters requiring face detection in picture editor,"An electronic device and method of operation, the electronic device including at least one processor communicatively coupled to a display and memory, the processor configured for filtering a facial image rendere...
+=== round1_5_classifier_models.csv (0 KB)
+model,macro_F1_2023,accuracy_2023
+SGD Logistic,0.792822850654176,0.848
+Linear SVM,0.7831012804055165,0.84
+=== round2_5_hyperparameter_configs.csv (0 KB)
+config,macro_F1_2023,accuracy_2023
+word_1_2_stronger,0.8011469116499926,0.856
+word_1_2,0.792822850654176,0.848
+=== round3_5_NMF_topic_counts.csv (0 KB)
+n_topics,ARI_two_seeds,topic_diversity,selection_score,reconstruction_error
+6,0.9329891390688205,0.95,0.9397934834412923,48.59475357510408
+8,0.7005116373054052,0.925,0.7903069823832432,48.353284706859924
+=== round4_5_forecasting_models.csv (1 KB)
+scope,period,model,dev_MSE_2020_2023
+ALL_MASTER,FY,Naive last-year,5341.375
+ALL_MASTER,FY,MA3,9587.663194444442
+=== run_manifest.json (1 KB)
+{
+  "source_sha256": {
+    "WIPO": "2bd9d3e1c669e09c1bdbc0b1d4a7e3b87857f3e80a380db29894ec371deffce5",
+    "USPTO": "55b8a9eaac482022f03d28569f69bdb513fbf53d773b36d111e075ba1cbde13a",
+    "BIGQUERY": "94f4d3d69aff20fcf5126cdbd39cdba723dae8b7834dd9de084cbe2853f4ecf3"
+  },
+  "coder_sha256": "099e2d757ba2cb58902262eea0750058919c714d223431ef1d018c57fca483e6",
+  "n_source_master_rows": 104177,
+  "n_unique_units": 103913,
+  "coder_metrics": {
+    "n_overlap": 1000,
+    "agreement_rate": 0.906,
+    "cohen_kappa": 0.8571437255700574,
+    "disagreements": 94,
+    "simulated_marker_rows": 1000,
+    "label_status": "UNADJUDICATED_SIMULATED_MARKERS_PRESENT"
+  },
+  "classifier_test": {
+    "selected_classifier": "SGD Logistic",
+    "selected_configuration": "word_1_2_stronger",
+    "n_train_through_2023": 603,
+    "n_test_from_2024": 303,
+    "test_accuracy": 0.6798679867986799,
+    "test_macro_F1": 0.6036570425111303,
+    "training_policy": "Only agreed coder labels; no adjudication; 2024+ holdout never used to select model"
+  },
+  "validation_years": "2024, 2025 full; 2026 Jan-Aug",
+  "scope_warning": "ML_R2 labels are predicted; do not interpret as validated human evidence."
+}
+=== selected_classifier.joblib (318 KB)
+=== selected_nmf.joblib (243 KB)
+=== selected_nmf_assignments_sample.csv (70 KB)
+canonical_unit_id,publication_year,topic_id
+WIPO_APP:CN310414504,2020,5
+WIPO_APP:WO2016025415,2016,3
+=== selected_nmf_topics.csv (1 KB)
+topic_id,top_terms
+1,"method device, device, medium, equipment, target, storage medium, storage, method, equipment storage, device equipment, according, corresponding"
+2,"neural, network, neural network, image, images, training, convolutional, convolutional neural, text, deep, network model, method"
+=== statistical_tests_and_pvalues.csv (2 KB)
+test,statistic,p_value,n,notes
+Chi-square: source vs year 2015-2024,1475.1955357011761,7.539397489611087e-287,90231,df=36; CramersV=0.0639; observational source bias
+Mann-Whitney: abstract lengths WIPO-only vs BQ-only,23699594.5,2.0266383779041337e-181,102911,Group distributions; difference not necessarily quality difference
+=== technology_roadmap_2027_2030.csv (1 KB)
+technology,priority_score,patents_2025,ratio_2025_to_2022,roadmap_phase,source
+Generative & Conversational AI,0.925,181,11.375,2027 validate,"ML-predicted R2; relative rankings, not market adoption forecasts"
+Recommendation & Personalization,0.9,251,1.4651162790697674,2027 validate,"ML-predicted R2; relative rankings, not market adoption forecasts"

@@ -101,3 +101,9 @@ data/raw/AI_ECOMMERCE_PATENTS-20261025T082811Z-1-001.zip
 !backend/deploy_data/**
 !backend/deploy_data/**/*.sqlite
 !backend/deploy_data/**/*.joblib
+backend/pytest_output.txt
+frontend/lint_output.txt
+frontend/build_output.txt
+frontend/tsc_output.txt
+backend/deploy_data/runs/run_20261025 (2).zip
+backend/deploy_data/runs/run_20261025.zip

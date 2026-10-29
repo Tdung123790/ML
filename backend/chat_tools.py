@@ -2,7 +2,9 @@ import re
 import json
 import pandas as pd
 from typing import Dict, Any, List, Tuple, Optional
-
+import time
+import logging
+import config
 from store import RunStore, NoData, build_country_profile
 
 # ==========================================
@@ -428,7 +430,53 @@ def deterministic_route(store: RunStore, message: str) -> Tuple[str, List[Dict[s
     )
     return answer, [], True
 
-async def process_chat(store: RunStore, message: str) -> Tuple[str, List[Dict[str, Any]], bool]:
-    det_answer, tool_calls, refused = deterministic_route(store, message)
-    # LLM fallback is disabled for now: it answers without calling tools and returns no sources.
-    return det_answer, tool_calls, refused
+_rate_limits = {}
+
+# Sửa lại hoàn toàn hàm process_chat ở cuối file chat_tools.py:
+async def process_chat(store: RunStore, message: str, client_ip: str = "127.0.0.1") -> Tuple[str, List[Dict[str, Any]], bool]:
+    logger = logging.getLogger(__name__)
+    
+    # 1. Bảo vệ: Từ chối nếu rỗng hoặc vượt quá độ dài
+    if not message.strip() or len(message) > config.CHAT_MAX_MESSAGE_CHARS:
+        return "Message exceeds the maximum length allowed or is empty.", [], True
+        
+    # 2. Giới hạn tốc độ theo IP
+    now = time.time()
+    if client_ip in _rate_limits:
+        reqs = [t for t in _rate_limits[client_ip] if now - t < 60]
+        if len(reqs) >= config.CHAT_RATE_LIMIT_PER_MIN:
+            return "You are sending messages too fast. Please wait a moment.", [], True
+        reqs.append(now)
+        _rate_limits[client_ip] = reqs
+    else:
+        _rate_limits[client_ip] = [now]
+
+    logger.info(f"Chat request - Length: {len(message)}")
+
+    # 3. Luồng Gemini API
+    if config.GEMINI_API_KEY:
+        try:
+            from llm_agent import answer_with_gemini
+            llm_ans, tool_calls_raw, refused = await answer_with_gemini(store, message)
+            
+            # Gỡ bỏ trường "data" nội bộ trước khi trả về frontend
+            frontend_tool_calls = [
+                {"tool": tc["tool"], "args": tc["args"], "source_file": tc["source_file"], "row_count": tc["row_count"]}
+                for tc in tool_calls_raw
+            ]
+            
+            # Xử lý sự cố tiếng Việt: LLM có thể dùng dấu phẩy thập phân. 
+            # Ta tạo bản sao chuẩn hóa (chuyển phẩy thành chấm ở giữa các số) ĐỂ KIỂM TRA, không ảnh hưởng UI.
+            normalized_answer = re.sub(r'(\d),(\d)', r'\1.\2', llm_ans)
+            
+            if not verify_numeric_grounding(normalized_answer, tool_calls_raw, message):
+                logger.warning("LLM Hallucination detected (numeric grounding failed). Falling back.")
+            else:
+                return llm_ans, frontend_tool_calls, refused
+                
+        except Exception as e:
+            logger.warning(f"LLM Generation failed ({e}). Falling back to deterministic route.")
+
+    # 4. Fallback (Router luật)
+    det_answer, tc_det, ref_det = deterministic_route(store, message)
+    return det_answer, tc_det, ref_det

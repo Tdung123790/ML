@@ -40,3 +40,11 @@ ENGLISH_CODEBOOK_MAP = {
         "warning": "Do not force a 3-class model to return R9 if not trained on it"
     }
 }
+
+# (Thêm vào cuối file config.py)
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+LLM_TIMEOUT_S = int(os.getenv("LLM_TIMEOUT_S", 20))
+CHAT_RATE_LIMIT_PER_MIN = int(os.getenv("CHAT_RATE_LIMIT_PER_MIN", 10))
+CHAT_MAX_MESSAGE_CHARS = int(os.getenv("CHAT_MAX_MESSAGE_CHARS", 500))
